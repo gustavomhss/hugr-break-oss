@@ -1,0 +1,199 @@
+{
+  "warning": "ILLUSTRATIVE CONTRACT EXAMPLES. Placeholder hashes; no runtime evidence.",
+  "runtime_validation": "NOT_RUN",
+  "accepted_shapes": [
+    {
+      "schemaVersion": "1.0.0",
+      "caseId": "illustrative-case-001",
+      "caseStatus": "VIOLATED",
+      "validity": "VALID",
+      "reasonCodes": [
+        "CHECK_FAILED"
+      ],
+      "identity": {
+        "scenarioId": "checkpoint-example",
+        "scenarioVersion": "1",
+        "planDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fixtureDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "inputsDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checksDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "targetFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "appOutcome": {
+        "kind": "threw",
+        "code": "ENOSPC",
+        "allowed": true
+      },
+      "injection": {
+        "profileId": "disk-full-prefix",
+        "kind": "partial-write-error",
+        "phase": "run",
+        "state": "CONFIRMED",
+        "confirmedCount": 1,
+        "effectDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "checks": [
+        {
+          "id": "checkpoint-integrity",
+          "status": "FAILED",
+          "observationDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "lifecycle": {
+        "status": "CLEAN",
+        "workersTerminated": true,
+        "activeOperations": 0,
+        "openHandles": 0
+      },
+      "evidence": {
+        "complete": true,
+        "manifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "scope": {
+        "adapterId": "node-fs",
+        "adapterVersion": "design-only",
+        "platform": "linux-x64",
+        "nodeVersion": "illustrative",
+        "operations": [
+          "write"
+        ],
+        "exclusions": [
+          "power-loss",
+          "direct-fs-bypass"
+        ]
+      },
+      "replayComparison": "NOT_REQUESTED",
+      "regressionComparison": "NOT_REQUESTED",
+      "recoveredStateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "caseId": "illustrative-case-002",
+      "caseStatus": "RESISTED",
+      "validity": "VALID",
+      "reasonCodes": [],
+      "identity": {
+        "scenarioId": "checkpoint-example",
+        "scenarioVersion": "1",
+        "planDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fixtureDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "inputsDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checksDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "targetFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "appOutcome": {
+        "kind": "threw",
+        "code": "ENOSPC",
+        "allowed": true
+      },
+      "injection": {
+        "profileId": "disk-full-prefix",
+        "kind": "partial-write-error",
+        "phase": "run",
+        "state": "CONFIRMED",
+        "confirmedCount": 1,
+        "effectDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "checks": [
+        {
+          "id": "checkpoint-integrity",
+          "status": "PASSED",
+          "observationDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "lifecycle": {
+        "status": "CLEAN",
+        "workersTerminated": true,
+        "activeOperations": 0,
+        "openHandles": 0
+      },
+      "evidence": {
+        "complete": true,
+        "manifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "scope": {
+        "adapterId": "node-fs",
+        "adapterVersion": "design-only",
+        "platform": "linux-x64",
+        "nodeVersion": "illustrative",
+        "operations": [
+          "write"
+        ],
+        "exclusions": [
+          "power-loss",
+          "direct-fs-bypass"
+        ]
+      },
+      "replayComparison": "NOT_REQUESTED",
+      "regressionComparison": "NOT_REQUESTED",
+      "recoveredStateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "rejected_shapes": [
+    {
+      "reason": "RESISTED without confirmed injection",
+      "case": {
+        "schemaVersion": "1.0.0",
+        "caseId": "illustrative-case-002",
+        "caseStatus": "RESISTED",
+        "validity": "VALID",
+        "reasonCodes": [],
+        "identity": {
+          "scenarioId": "checkpoint-example",
+          "scenarioVersion": "1",
+          "planDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "fixtureDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "inputsDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "checksDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "appOutcome": {
+          "kind": "threw",
+          "code": "ENOSPC",
+          "allowed": true
+        },
+        "injection": {
+          "profileId": "disk-full-prefix",
+          "kind": "partial-write-error",
+          "phase": "run",
+          "state": "NOT_REACHED",
+          "confirmedCount": 0,
+          "effectDigest": null
+        },
+        "checks": [
+          {
+            "id": "checkpoint-integrity",
+            "status": "PASSED",
+            "observationDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "lifecycle": {
+          "status": "CLEAN",
+          "workersTerminated": true,
+          "activeOperations": 0,
+          "openHandles": 0
+        },
+        "evidence": {
+          "complete": true,
+          "manifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "scope": {
+          "adapterId": "node-fs",
+          "adapterVersion": "design-only",
+          "platform": "linux-x64",
+          "nodeVersion": "illustrative",
+          "operations": [
+            "write"
+          ],
+          "exclusions": [
+            "power-loss",
+            "direct-fs-bypass"
+          ]
+        },
+        "replayComparison": "NOT_REQUESTED",
+        "regressionComparison": "NOT_REQUESTED",
+        "recoveredStateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

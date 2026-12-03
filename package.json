@@ -1,0 +1,71 @@
+{
+  "name": "hugr_break",
+  "version": "0.1.0-rc.1",
+  "description": "Deterministic filesystem fault injection and recovery checks for TypeScript applications",
+  "keywords": [
+    "fault-injection",
+    "filesystem",
+    "chaos-engineering",
+    "recovery",
+    "resilience",
+    "testing",
+    "typescript"
+  ],
+  "author": "Gustavo Mallet Helmold Schneiter",
+  "contributors": [
+    "Break contributors"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "hugr-break": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "contracts/case-report.schema.json"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "next",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "tsx": "4.23.15"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gustavomhss/hugr-break-oss.git"
+  },
+  "homepage": "https://github.com/gustavomhss/hugr-break-oss#readme",
+  "bugs": {
+    "url": "https://github.com/gustavomhss/hugr-break-oss/issues"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:ci": "npm run build && npm run typecheck && npm test",
+    "test:consumer": "node scripts/packed-consumer.mjs",
+    "test:quickstart": "node scripts/quickstart.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

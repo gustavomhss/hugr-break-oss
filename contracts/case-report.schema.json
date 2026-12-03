@@ -1,0 +1,644 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "caseStatus": {
+      "enum": [
+        "RESISTED",
+        "VIOLATED",
+        "NOT_EXERCISED",
+        "INCONCLUSIVE"
+      ]
+    },
+    "validity": {
+      "enum": [
+        "VALID",
+        "INVALID",
+        "INCONCLUSIVE"
+      ]
+    },
+    "reasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]+$"
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "fixtureDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inputsDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checksDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "targetFingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "scenarioId",
+        "scenarioVersion",
+        "planDigest",
+        "fixtureDigest",
+        "inputsDigest",
+        "checksDigest",
+        "targetFingerprint"
+      ]
+    },
+    "appOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "returned",
+            "threw",
+            "not_completed"
+          ]
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allowed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "code",
+        "allowed"
+      ]
+    },
+    "injection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "before-error",
+            "short-write",
+            "partial-write-error"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "run"
+          ]
+        },
+        "state": {
+          "enum": [
+            "CONFIRMED",
+            "NOT_REACHED",
+            "UNCERTAIN",
+            "NOT_STARTED"
+          ]
+        },
+        "confirmedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effectDigest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "profileId",
+        "kind",
+        "phase",
+        "state",
+        "confirmedCount",
+        "effectDigest"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "PASSED",
+              "FAILED",
+              "NOT_RUN"
+            ]
+          },
+          "observationDigest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "observationDigest"
+        ]
+      },
+      "minItems": 1
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "CLEAN",
+            "INCOMPLETE",
+            "INVALID"
+          ]
+        },
+        "workersTerminated": {
+          "type": "boolean"
+        },
+        "activeOperations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "openHandles": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "workersTerminated",
+        "activeOperations",
+        "openHandles"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "manifestDigest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "complete",
+        "manifestDigest"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "adapterId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapterVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "adapterId",
+        "adapterVersion",
+        "platform",
+        "nodeVersion",
+        "operations",
+        "exclusions"
+      ]
+    },
+    "replayComparison": {
+      "enum": [
+        "NOT_REQUESTED",
+        "MATCH",
+        "DIVERGED",
+        "NOT_COMPARABLE"
+      ]
+    },
+    "regressionComparison": {
+      "enum": [
+        "NOT_REQUESTED",
+        "COMPARABLE",
+        "NOT_COMPARABLE"
+      ]
+    },
+    "recoveredStateDigest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "caseId",
+    "caseStatus",
+    "validity",
+    "reasonCodes",
+    "identity",
+    "appOutcome",
+    "injection",
+    "checks",
+    "lifecycle",
+    "evidence",
+    "scope",
+    "replayComparison",
+    "regressionComparison",
+    "recoveredStateDigest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:break:case-report:1.0.0",
+  "title": "Break CaseReport v1 - normative design",
+  "description": "Structural constraints only; hashes, physical effects, exact planned checks and cross-record consistency require semantic validation.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "caseStatus": {
+            "enum": [
+              "RESISTED",
+              "VIOLATED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "validity": {
+            "const": "VALID"
+          },
+          "caseStatus": {
+            "enum": [
+              "RESISTED",
+              "VIOLATED"
+            ]
+          },
+          "injection": {
+            "properties": {
+              "state": {
+                "const": "CONFIRMED"
+              },
+              "confirmedCount": {
+                "const": 1
+              },
+              "effectDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "PASSED",
+                    "FAILED"
+                  ]
+                },
+                "observationDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "lifecycle": {
+            "properties": {
+              "status": {
+                "const": "CLEAN"
+              },
+              "workersTerminated": {
+                "const": true
+              },
+              "activeOperations": {
+                "const": 0
+              },
+              "openHandles": {
+                "const": 0
+              }
+            }
+          },
+          "evidence": {
+            "properties": {
+              "complete": {
+                "const": true
+              },
+              "manifestDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "appOutcome": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "returned",
+                  "threw"
+                ]
+              },
+              "allowed": {
+                "type": "boolean"
+              }
+            }
+          },
+          "recoveredStateDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "validity": {
+            "const": "VALID"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "validity": {
+            "const": "VALID"
+          },
+          "caseStatus": {
+            "enum": [
+              "RESISTED",
+              "VIOLATED"
+            ]
+          },
+          "injection": {
+            "properties": {
+              "state": {
+                "const": "CONFIRMED"
+              },
+              "confirmedCount": {
+                "const": 1
+              },
+              "effectDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "PASSED",
+                    "FAILED"
+                  ]
+                },
+                "observationDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "lifecycle": {
+            "properties": {
+              "status": {
+                "const": "CLEAN"
+              },
+              "workersTerminated": {
+                "const": true
+              },
+              "activeOperations": {
+                "const": 0
+              },
+              "openHandles": {
+                "const": 0
+              }
+            }
+          },
+          "evidence": {
+            "properties": {
+              "complete": {
+                "const": true
+              },
+              "manifestDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "appOutcome": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "returned",
+                  "threw"
+                ]
+              },
+              "allowed": {
+                "type": "boolean"
+              }
+            }
+          },
+          "recoveredStateDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "caseStatus": {
+            "const": "RESISTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "appOutcome": {
+            "properties": {
+              "allowed": {
+                "const": true
+              }
+            }
+          },
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "const": "PASSED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "caseStatus": {
+            "const": "VIOLATED"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "appOutcome": {
+                "properties": {
+                  "allowed": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "contains": {
+                  "properties": {
+                    "status": {
+                      "const": "FAILED"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "caseStatus": {
+            "const": "NOT_EXERCISED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "validity": {
+            "const": "INVALID"
+          },
+          "injection": {
+            "properties": {
+              "confirmedCount": {
+                "const": 0
+              },
+              "state": {
+                "const": "NOT_REACHED"
+              }
+            }
+          },
+          "reasonCodes": {
+            "contains": {
+              "const": "FAULT_NOT_REACHED"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
