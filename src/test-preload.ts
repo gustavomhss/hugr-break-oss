@@ -7,7 +7,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { join, resolve } from 'node:path';
 import * as nodeTest from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { TestFault, TestFaultHit } from './test-runner.js';
+import type { SuiteRecord, TestFault } from './test-runner.js';
 
 interface Trace {
   name: string;
@@ -37,12 +37,16 @@ function filePath(value: unknown): string | undefined {
   return undefined;
 }
 
-function install({ config, directory, root }: { config: TestFault; directory: string; root: string }): void {
+function install({ config, directory, root }: { config?: TestFault; directory: string; root: string }): void {
   const scopes = new AsyncLocalStorage<TestScope>();
   const channel = tracingChannel<TestScope, Trace>('node.test');
-  const fault = config.fault;
-  const target = resolve(root, fault.target.path);
-  const selectors = config.tests.map(test => test.split(' > '));
+  const fault = config?.fault;
+  const target = fault?.target?.path ? resolve(root, fault.target.path) : undefined;
+  const discovered = new WeakSet<object>();
+
+  function record(value: SuiteRecord): void {
+    writeFileSync(join(directory, `${randomUUID()}.json`), JSON.stringify(value), { flag: 'wx' });
+  }
   const testResources = new Set<number>();
   const hookResources = new Set<number>();
 
@@ -67,16 +71,25 @@ function install({ config, directory, root }: { config: TestFault; directory: st
     const parent = scopes.getStore();
     const nested = parent && parent.trace.file === trace.file && parent.trace.nesting < trace.nesting;
     const ancestors = nested ? [...parent.ancestors, trace] : [trace];
-    const matches: number[] = [];
-    if (trace.type === 'test' && testResources.has(executionAsyncId()) &&
-        trace.file !== undefined && trace.name !== '<root>' &&
-        (config.file === undefined || trace.file === config.file)) {
-      selectors.forEach((selector, index) => {
-        const isTestOrGroup = selector.length === ancestors.length || ancestors[selector.length - 1]?.type === 'suite';
-        if (isTestOrGroup && selector.every((name, segment) => ancestors[segment]?.name === name)) matches.push(index);
-      });
-    }
     const context = nodeTest.getTestContext();
+    const matches: number[] = [];
+    if (testResources.has(executionAsyncId()) && trace.file !== undefined && trace.name !== '<root>') {
+      if (!config && context && !discovered.has(context)) {
+        discovered.add(context);
+        record({ type: 'entry', entry: { names: ancestors.map(ancestor => ancestor.name), file: trace.file,
+          kind: trace.type, kinds: ancestors.map(ancestor => ancestor.type) } });
+      } else if (config && trace.type === 'test' && (config.file === undefined || trace.file === config.file)) {
+        config.tests.forEach((selector, index) => {
+          const isTestOrGroup = selector.length === ancestors.length || ancestors[selector.length - 1]?.type === 'suite';
+          const selectedKind = config.kinds?.at(-1);
+          const kindMatches = !config.kinds || (config.kinds.every((kind, i) => ancestors[i]?.type === kind) &&
+            (selectedKind === 'suite' ? ancestors.length > selector.length : ancestors.length === selector.length));
+          if (isTestOrGroup && kindMatches &&
+              selector.every((name, segment) => ancestors[segment]?.name === name)) matches.push(index);
+        });
+      }
+    }
+    if (config?.kinds && matches.length) record({ type: 'attempt' });
     return { trace, ancestors, selectors: matches, finished: false, context, applied: false };
   });
   channel.end.subscribe(trace => {
@@ -84,18 +97,22 @@ function install({ config, directory, root }: { config: TestFault; directory: st
     if (scope && scope.trace === trace) scope.finished = true;
   });
 
+  if (!fault) return;
+  const code = fault.code;
+
   function failIfSelected(path: unknown, syscall: string, dest?: unknown): void {
     const scope = scopes.getStore();
     if (!scope?.selectors.length || scope.finished || scope.applied || hookResources.has(executionAsyncId()) ||
-        !scope.context || scope.context !== nodeTest.getTestContext() || filePath(path) !== target) return;
+        !scope.context || scope.context !== nodeTest.getTestContext()) return;
+    const matchedPath = filePath(path);
+    if (!matchedPath || (target !== undefined && matchedPath !== target)) return;
     const destination = dest === undefined ? undefined : filePath(dest);
     if (syscall === 'rename' && destination === undefined) return;
-    const error = Object.assign(new Error(`${fault.code}: injected ${syscall} failure at ${target}`), {
-      code: fault.code, syscall, path: target, ...(destination === undefined ? {} : { dest: destination }),
+    const error = Object.assign(new Error(`${code}: injected ${syscall} failure at ${matchedPath}`), {
+      code, syscall, path: matchedPath, ...(destination === undefined ? {} : { dest: destination }),
     });
-    const hit: TestFaultHit = { test: scope.ancestors.map(ancestor => ancestor.name).join(' > '),
-      file: scope.trace.file!, selectors: scope.selectors };
-    writeFileSync(join(directory, `${randomUUID()}.json`), JSON.stringify(hit), { flag: 'wx' });
+    record({ type: 'hit', hit: { test: scope.ancestors.map(ancestor => ancestor.name).join(' > '),
+      file: scope.trace.file!, selectors: scope.selectors, path: matchedPath } });
     scope.applied = true;
     throw error;
   }

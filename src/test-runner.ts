@@ -6,16 +6,28 @@ import { validateFaultProfile } from './config.js';
 import type { FaultProfile } from './types.js';
 
 export interface TestFault {
-  tests: string[];
+  tests: string[][];
   file?: string;
-  fault: Extract<FaultProfile, { kind: 'before-error' }> & { target: { path: string } };
+  kinds?: SuiteEntry['kinds'];
+  fault: Extract<FaultProfile, { kind: 'before-error' }>;
 }
 
 export interface TestFaultHit {
   test: string;
   file: string;
   selectors: number[];
+  path: string;
 }
+
+export interface SuiteEntry {
+  names: string[];
+  file: string;
+  kind: 'suite' | 'test';
+  kinds: Array<'suite' | 'test'>;
+}
+
+export type SuiteRecord = { type: 'entry'; entry: SuiteEntry } | { type: 'hit'; hit: TestFaultHit }
+  | { type: 'attempt' };
 
 async function readConfig(path: string): Promise<TestFault> {
   const value: unknown = JSON.parse(await readFile(path, 'utf8'));
@@ -36,14 +48,21 @@ async function readConfig(path: string): Promise<TestFault> {
     throw new Error('Test suites support before-error on writeFile (write) and rename.');
   }
   if (!fault.target?.path) throw new Error('Set fault.target.path to the exact fixture path.');
-  return { tests, ...(typeof file === 'string' ? { file: resolve(file) } : {}),
-    fault: { ...fault, target: { path: fault.target.path } } };
+  return { tests: tests.map((name: string) => name.split(' > ')),
+    ...(typeof file === 'string' ? { file: resolve(file) } : {}), fault };
 }
 
-function runCommand(command: string[], env: NodeJS.ProcessEnv): Promise<number> {
+function runCommand(
+  command: string[], env: NodeJS.ProcessEnv, onOutput?: (text: string) => void,
+): Promise<number> {
   return new Promise((finish, reject) => {
     const group = process.platform !== 'win32';
-    const child = spawn(command[0]!, command.slice(1), { stdio: 'inherit', env, detached: group });
+    const child = spawn(command[0]!, command.slice(1), {
+      stdio: onOutput ? ['ignore', 'pipe', 'pipe'] : 'inherit', env, detached: group,
+    });
+    if (onOutput) {
+      for (const stream of [child.stdout, child.stderr]) stream?.setEncoding('utf8').on('data', onOutput);
+    }
     let interrupted: NodeJS.Signals | undefined;
     const relay = (signal: NodeJS.Signals) => {
       interrupted ??= signal;
@@ -93,6 +112,21 @@ export async function runTestSuite(args: string[]): Promise<number> {
     return 2;
   }
 
+  try {
+    const { code, hits, missed } = await runSuite(command, config);
+    for (const hit of hits) {
+      process.stderr.write(`Break: applied ${config.fault.code} on ${config.fault.operation} to ${JSON.stringify(config.fault.target?.path ?? hit.path)} in ${JSON.stringify(hit.test)} (${hit.file}).\n`);
+    }
+    if (missed.length) process.stderr.write(
+      `Break: fault was never applied for ${missed.map(name => JSON.stringify(name)).join(', ')}. Check the selected tests and fixture path ${JSON.stringify(config.fault.target?.path)}.\n`);
+    return code || (missed.length ? 3 : 0);
+  } catch (error) {
+    process.stderr.write(`Break: ${error instanceof Error ? error.message : String(error)}\n`);
+    return 4;
+  }
+}
+
+export async function runSuite(command: string[], config?: TestFault, onOutput?: (text: string) => void) {
   const directory = await mkdtemp(join(tmpdir(), 'break-test-'));
   try {
     const preload = new URL('./test-preload.js', import.meta.url).href;
@@ -101,20 +135,26 @@ export async function runTestSuite(args: string[]): Promise<number> {
       HUGR_BREAK_TEST_FAULT: JSON.stringify({ config, directory, root: process.cwd() }) };
     delete env.NODE_TEST_CONTEXT;
     delete env.NODE_TEST_WORKER_ID;
-    const result = await runCommand(command, env);
+    const code = await runCommand(command, env, onOutput);
+    const hits: TestFaultHit[] = [];
+    const entries = new Map<string, SuiteEntry & { duplicate: boolean }>();
+    let attempts = 0;
     const applied = new Set<number>();
     for (const name of await readdir(directory)) {
-      const hit = JSON.parse(await readFile(join(directory, name), 'utf8')) as TestFaultHit;
-      for (const selector of hit.selectors) applied.add(selector);
-      process.stderr.write(`Break: applied ${config.fault.code} on ${config.fault.operation} to ${JSON.stringify(config.fault.target.path)} in ${JSON.stringify(hit.test)} (${hit.file}).\n`);
+      const record = JSON.parse(await readFile(join(directory, name), 'utf8')) as SuiteRecord;
+      if (record.type === 'hit') {
+        hits.push(record.hit);
+        for (const selector of record.hit.selectors) applied.add(selector);
+      } else if (record.type === 'entry') {
+        const { entry } = record;
+        const key = JSON.stringify([entry.file, entry.kinds, entry.names]);
+        entries.set(key, { ...entry, duplicate: entries.has(key) });
+      } else {
+        attempts++;
+      }
     }
-    const missed = config.tests.filter((_, index) => !applied.has(index));
-    if (missed.length) process.stderr.write(
-      `Break: fault was never applied for ${missed.map(name => JSON.stringify(name)).join(', ')}. Check the selected tests and fixture path ${JSON.stringify(config.fault.target.path)}.\n`);
-    return result || (missed.length ? 3 : 0);
-  } catch (error) {
-    process.stderr.write(`Break: ${error instanceof Error ? error.message : String(error)}\n`);
-    return 4;
+    const missed = config?.tests.filter((_, index) => !applied.has(index)).map(names => names.join(' > ')) ?? [];
+    return { code, hits, entries: [...entries.values()], missed, attempts };
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

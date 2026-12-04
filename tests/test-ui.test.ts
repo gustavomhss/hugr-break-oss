@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { createInterface } from 'node:readline';
+import { test } from 'node:test';
+
+test('the local window discovers an ordinary suite and runs the fault dropped on a group or test', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'break-ui-consumer-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await cp(new URL('./fixtures/suite-consumer', import.meta.url), directory, { recursive: true });
+  const cli = process.env.BREAK_SUITE_CLI ?? resolve('dist/cli.js');
+  const env = { ...process.env, PATH: [dirname(process.execPath), process.env.PATH].join(delimiter) };
+  const child = spawn(process.execPath, [cli, 'ui', '--no-open'], { cwd: directory, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const closed = once(child, 'close');
+  t.after(async () => { child.kill('SIGTERM'); await closed; });
+  const lines = createInterface({ input: child.stdout });
+  t.after(() => lines.close());
+  const [line] = await Promise.race([
+    once(lines, 'line'),
+    closed.then((): never => { throw new Error('The local Break window exited before startup.'); }),
+  ]);
+  const address = new URL(String(line).replace('HuGR Break · ', ''));
+  assert.equal(address.hostname, '127.0.0.1');
+
+  const denied = await fetch(address.origin + '/');
+  assert.equal(denied.status, 404);
+
+  const page = await fetch(address);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
+  assert.match(await page.text(), /Load tests/);
+
+  function post(route: string, value: unknown, origin = address.origin) {
+    return fetch(new URL(route, address), { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(value) });
+  }
+
+  assert.equal((await post('discover', {}, 'https://example.net')).status, 403);
+  assert.equal((await post('run', { test: 0, preset: 'disk' })).status, 409);
+
+  const found = await post('discover', {});
+  assert.equal(found.status, 200);
+  const discovery = await found.json();
+  assert.equal(discovery.code, 0, discovery.output);
+  const { revision } = discovery;
+  const entries = discovery.entries as Array<{ names: string[]; kind: string; id: number; duplicate: boolean }>;
+  assert.ok(entries.some(entry => entry.names[0] === 'Checkout > unrelated literal name'));
+  assert.ok(entries.some(entry => entry.names.join(' / ') === 'parent checkout / child checkout'));
+  const group = entries.find(entry => entry.kind === 'suite' && entry.names.join() === 'Checkout');
+  const leaf = entries.find(entry => entry.names.join(' / ') === 'Checkout / save an order');
+  assert.ok(group);
+  assert.ok(leaf);
+
+  const duplicate = entries.find(entry => entry.names.join() === 'Duplicate name');
+  assert.ok(duplicate?.duplicate);
+  assert.equal((await post('run', { test: duplicate.id, preset: 'disk', revision })).status, 400);
+  assert.equal((await post('run', { test: group.id, preset: 'disk', revision: revision - 1 })).status, 409);
+
+  const dropped = await post('run', { test: group.id, preset: 'disk', revision });
+  assert.equal(dropped.status, 200);
+  const disk = await dropped.json();
+  assert.equal(disk.code, 1, disk.output);
+  assert.equal(disk.missed, false);
+  assert.equal(disk.attempted, 3);
+  assert.deepEqual(disk.hits.map((hit: { test: string }) => hit.test).sort(),
+    ['Checkout > save a retry', 'Checkout > save an order']);
+  assert.ok(disk.hits.every((hit: { path: string }) => hit.path === 'other.json'));
+  assert.match(disk.output, /back office saved normally/);
+
+  const response = await post('run', { test: leaf.id, preset: 'rename', revision, target: 'order.tmp' });
+  assert.equal(response.status, 200);
+  const rename = await response.json();
+  assert.equal(rename.code, 0, rename.output);
+  assert.equal(rename.missed, false);
+  assert.deepEqual(rename.hits, [{ test: 'Checkout > save an order', path: 'order.tmp' }]);
+  assert.match(rename.output, /EIO: previous order preserved/);
+  assert.match(rename.output, /back office saved normally/);
+
+  const namedTest = entries.find(entry => entry.names.join() === 'Shared name' && entry.kind === 'test');
+  assert.ok(namedTest);
+  const sameName = await post('run', { test: namedTest.id, preset: 'disk', revision });
+  assert.equal(sameName.status, 200);
+  const single = await sameName.json();
+  assert.equal(single.code, 1, single.output);
+  assert.deepEqual(single.hits, [{ test: 'Shared name', path: 'order.tmp' }]);
+  assert.match(single.output, /shared group ran normally/);
+});

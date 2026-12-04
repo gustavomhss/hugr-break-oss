@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { plan, run, replay } from './engine.js';
 import { runTestSuite } from './test-runner.js';
+import { runTestUi } from './test-ui.js';
 import type { CommandOptions, CommandResult } from './types.js';
 
 const HELP = `Break — filesystem fault injection and recovery checks
 
 Usage:
+  hugr-break ui
   hugr-break test [--fault ./break.fault.json] [-- npm test]
   hugr-break plan --config ./break.config.ts [--discover] [--json]
   hugr-break run --config ./break.config.ts [--plan plan.json] [--json]
@@ -74,7 +76,9 @@ function human(result: CommandResult): string {
 }
 
 const args = process.argv.slice(2);
-if (args[0] === 'test') {
+if (args[0] === 'ui') {
+  process.exitCode = await runTestUi(args.slice(1));
+} else if (args[0] === 'test') {
   process.exitCode = await runTestSuite(args.slice(1));
 } else if (args.includes('--help') || args.length === 0) {
   process.stdout.write(HELP);

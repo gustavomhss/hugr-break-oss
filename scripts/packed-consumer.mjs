@@ -32,7 +32,7 @@ try {
     `typescript@${sourcePackage.devDependencies.typescript}`, `@types/node@${sourcePackage.devDependencies['@types/node']}`],
     { cwd: consumer, maxBuffer: 4_194_304, timeout: 180_000 });
   const suiteCli = join(consumer, 'node_modules/hugr_break/dist/cli.js');
-  await exec(process.execPath, ['--import', 'tsx', '--test', 'tests/test-suite.test.ts'], {
+  await exec(process.execPath, ['--import', 'tsx', '--test', '--test-concurrency=1', 'tests/test-suite.test.ts', 'tests/test-ui.test.ts'], {
     env: { ...process.env, BREAK_SUITE_CLI: suiteCli }, maxBuffer: 4_194_304, timeout: 180_000,
   });
   receipt.installedTestSuite = true;

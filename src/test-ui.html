@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HuGR Break</title>
+<style nonce="BREAK_NONCE">
+  #break-app {
+    color-scheme: light dark;
+    position: relative;
+    --ink: light-dark(#182528, #e9f2ef);
+    --secondary-ink: light-dark(#506362, #aec3bd);
+    --paper: light-dark(#fbfdfb, #182321);
+    --line: light-dark(#dce7e0, #344742);
+    --subtle: light-dark(#eff5f0, #202e2a);
+    --green: light-dark(#205649, #9ddcbd);
+    --green-bg: light-dark(#e8f6ed, #263e33);
+    --primary-bg: light-dark(#1e5748, #a3e2c1);
+    --primary-text: light-dark(#fff, #172b22);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #break-app * { box-sizing: border-box; }
+  #break-app .break-window {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  #break-app .break-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  #break-app .break-logo {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    color: var(--primary-text);
+    background: var(--primary-bg);
+  }
+
+  #break-app .break-caption { color: var(--secondary-ink); font-size: 12px; }
+  #break-app .break-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  #break-app .break-pane { min-width: 0; padding: 16px; }
+  #break-app .break-pane + .break-pane { border-left: 1px solid var(--line); }
+  #break-app .break-title { font-size: 14px; font-weight: 650; margin: 0 0 10px; }
+  #break-app .break-list { display: grid; gap: 4px; }
+  #break-app button {
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    min-width: 0;
+  }
+  #break-app button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  #break-app .break-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  #break-app .break-row:hover { background: var(--subtle); }
+  #break-app .break-row.break-targeted { background: var(--green-bg); color: var(--green); }
+  #break-app .break-row[data-over="true"] { border: 1px dashed var(--green); background: var(--green-bg); }
+  #break-app .break-child { padding-inline-start: 24px; }
+  #break-app .break-group { font-weight: 650; }
+  #break-app .break-tag { color: var(--green); font-size: 12px; margin-inline-start: auto; }
+  #break-app .break-fault {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--line);
+    background: var(--subtle);
+    padding: 8px 10px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    font-size: 13px;
+  }
+  #break-app .break-fault + .break-fault { margin-top: 6px; }
+  #break-app .break-fault:active { cursor: grabbing; }
+  #break-app .break-fault[aria-pressed="true"] { background: var(--green-bg); border-color: var(--green); }
+  #break-app .break-ghost {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    left: 0;
+    top: 0;
+    max-width: 150px;
+    padding: 5px 8px;
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  #break-app .break-hint { margin: 10px 0 0; min-height: 32px; }
+  #break-app .break-footer {
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  #break-app .break-status { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+  #break-app .break-run {
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    min-height: 38px;
+    padding: 7px 13px;
+    font-weight: 650;
+  }
+  #break-app .break-run:disabled { background: var(--subtle); color: var(--secondary-ink); }
+  #break-app .break-result {
+    border-top: 1px solid var(--line);
+    padding: 12px 16px 16px;
+    font-size: 13px;
+  }
+  #break-app .break-result ul { list-style: none; padding: 0; margin: 7px 0 0; }
+  #break-app .break-result li {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px;
+    padding-top: 5px; overflow-wrap: anywhere;
+  }
+  #break-app [hidden] { display: none !important; }
+  @media (max-width: 520px) {
+    #break-app .break-grid { grid-template-columns: minmax(0, 1fr); }
+    #break-app .break-pane + .break-pane { border-left: 0; border-top: 1px solid var(--line); grid-row: 1; }
+  }
+  @media (pointer: coarse) {
+    #break-app .break-row, #break-app .break-fault, #break-app .break-run { min-height: 44px; }
+  }
+
+  body { margin: 0; min-width: 0; background: light-dark(#f0f5f1, #111916); }
+  #break-app .break-window { margin: 28px auto; max-width: 880px; }
+  #break-app .break-loader { margin: 13px 0 0; }
+  #break-app .break-filter {
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+    width: 100%;
+  }
+  #break-app .break-path { margin-top: 12px; display: grid; gap: 4px; }
+  #break-app .break-path input { margin: 0; }
+  #break-app .break-file { width: 100%; }
+  #break-app .break-file code { word-break: break-word; }
+  #break-app .break-result pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 280px;
+    overflow: auto;
+    padding: 8px;
+    background: var(--subtle);
+    border-radius: 7px;
+  }
+  #break-app .break-result details { margin-top: 8px; }
+  #break-app button:disabled { cursor: default; opacity: .72; }
+  @media (max-width: 920px) { #break-app .break-window { margin: 12px; } }
+  @media (max-width: 520px) {
+    #break-app .break-pane + .break-pane { border-top: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="break-app">
+  <main class="break-window">
+    <header class="break-header">
+      <span class="break-logo" aria-hidden="true">B</span>
+      <strong>HuGR Break</strong>
+      <span class="break-caption" id="break-project"></span>
+    </header>
+    <div class="break-grid">
+      <section class="break-pane" aria-labelledby="break-tests">
+        <h2 class="break-title" id="break-tests" data-text="tests">Project tests</h2>
+        <p class="break-caption" id="break-load-hint" data-text="loadHint">Runs your existing npm test script to find tests.</p>
+        <input class="break-filter" id="break-filter" type="search" hidden>
+        <div class="break-list" id="break-rows"></div>
+        <button class="break-run break-loader" id="break-load" type="button" data-text="load">Load tests</button>
+      </section>
+      <section class="break-pane" aria-labelledby="break-faults">
+        <h2 class="break-title" id="break-faults" data-text="faults">Faults</h2>
+        <button class="break-fault" type="button" data-fault="disk" aria-pressed="false" disabled><span aria-hidden="true">⠿</span><span data-text="disk">Disk full</span></button>
+        <button class="break-fault" type="button" data-fault="rename" aria-pressed="false" disabled><span aria-hidden="true">⠿</span><span data-text="rename">Rename error</span></button>
+        <p class="break-caption break-hint" id="break-hint" data-text="dragHint">Drag a fault onto a group or test.</p>
+        <label class="break-path" id="break-path-label" hidden>
+          <span class="break-caption" data-text="target">Target file (optional)</span>
+          <input class="break-filter" id="break-path" type="text" spellcheck="false">
+        </label>
+      </section>
+    </div>
+    <div class="break-footer">
+      <span class="break-status" id="break-status" aria-live="polite"></span>
+      <button class="break-run" id="break-run" type="button" data-text="run" disabled>Run suite</button>
+    </div>
+    <section class="break-result" id="break-result" aria-live="polite" hidden>
+      <strong id="break-verdict"></strong>
+      <ul id="break-hits"></ul>
+      <details><summary data-text="output">Suite output</summary><pre id="break-output"></pre></details>
+    </section>
+  </main>
+  <span class="break-ghost" aria-hidden="true" hidden></span>
+</div>
+<script nonce="BREAK_NONCE">
+(() => {
+  const pt = navigator.language.toLowerCase().startsWith('pt');
+  document.documentElement.lang = pt ? 'pt-BR' : 'en';
+  const words = pt ? {
+    tests:'Testes do projeto', faults:'Falhas', load:'Carregar testes', reload:'Atualizar testes',
+    loadHint:'Roda o npm test do projeto para encontrar os testes.', filter:'Buscar teste',
+    disk:'Disco cheio', rename:'Erro ao renomear', dragHint:'Arraste uma falha para um grupo ou teste.',
+    clickHint:'Agora clique em um grupo ou teste.', run:'Rodar suíte', output:'Saída da suíte',
+    target:'Arquivo-alvo (opcional)', firstFile:'Primeiro arquivo atingido', discovering:'Carregando testes…', running:'Rodando a suíte…', loaded:'Escolha uma falha para começar.',
+    noTests:'Nenhum teste do node:test foi encontrado.', discoveryFailed:'A suíte falhou ao carregar os testes.',
+    passed:'A suíte passou', failed:'A suíte falhou', applied:'Falha aplicada', missed:'A falha selecionada não ocorreu',
+    group:'Grupo ', duplicate:'Nome repetido no mesmo arquivo', partial:(hits, total) => `Falha aplicada em ${hits} de ${total} testes`,
+  } : {
+    tests:'Project tests', faults:'Faults', load:'Load tests', reload:'Reload tests',
+    loadHint:'Runs your existing npm test script to find tests.', filter:'Find a test',
+    disk:'Disk full', rename:'Rename error', dragHint:'Drag a fault onto a group or test.',
+    clickHint:'Now click a group or test.', run:'Run suite', output:'Suite output',
+    target:'Target file (optional)', firstFile:'First file reached', discovering:'Loading tests…', running:'Running the suite…', loaded:'Choose a fault to begin.',
+    noTests:'No node:test cases were found.', discoveryFailed:'The suite failed while loading tests.',
+    passed:'Suite passed', failed:'Suite failed', applied:'Fault applied', missed:'The selected fault did not occur',
+    group:'Group ', duplicate:'Repeated name in this file', partial:(hits, total) => `Fault applied in ${hits} of ${total} tests`,
+  };
+  const root = document.getElementById('break-app');
+  const find = id => document.getElementById('break-' + id);
+  const rows = find('rows'), filter = find('filter'), load = find('load'), run = find('run');
+  const status = find('status'), result = find('result'), ghost = root.querySelector('.break-ghost');
+  const cards = Array.from(root.querySelectorAll('[data-fault]'));
+  const targetFile = find('path');
+  let tests = [], picked, assignment, drag, revision = 0;
+  let busy = false, suppressClick = false;
+
+  for (const node of root.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
+  filter.setAttribute('aria-label', words.filter);
+  filter.placeholder = words.filter;
+  targetFile.placeholder = words.firstFile;
+
+  function updateControls() {
+    for (const card of cards) {
+      card.disabled = busy || !tests.length;
+      card.setAttribute('aria-pressed', String(card.dataset.fault === picked));
+    }
+    for (const row of rows.children) {
+      const selected = Number(row.dataset.target) === assignment?.test;
+      row.classList.toggle('break-targeted', selected);
+      const tag = row.querySelector('.break-tag');
+      tag.hidden = !selected;
+      tag.textContent = selected ? words[assignment.preset] : '';
+      row.disabled = busy || row.dataset.duplicate === 'true';
+    }
+    find('hint').textContent = picked ? words.clickHint : words.dragHint;
+    run.disabled = busy || !assignment;
+    find('path-label').hidden = !assignment;
+    targetFile.disabled = busy;
+    load.disabled = busy;
+  }
+
+  function renderRows() {
+    rows.replaceChildren();
+    const query = filter.value.toLowerCase().trim();
+    for (const entry of tests) {
+      const full = entry.names.join(' › ');
+      if (!(entry.file + ' ' + full).toLowerCase().includes(query)) continue;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'break-row ' + (entry.kind === 'suite' ? 'break-group' : '') +
+        (entry.names.length > 1 ? ' break-child' : '');
+      row.dataset.target = String(entry.id);
+      if (entry.duplicate) {
+        row.dataset.duplicate = 'true';
+        row.title = words.duplicate;
+      }
+      row.setAttribute('aria-label', (entry.kind === 'suite' ? words.group : '') + full + ' · ' + entry.file);
+      const name = document.createElement('span');
+      name.textContent = entry.names.at(-1);
+      const tag = document.createElement('span');
+      tag.className = 'break-tag';
+      tag.hidden = true;
+      row.append(name, tag);
+      if (entry.names.length === 1) {
+        const file = document.createElement('span');
+        file.className = 'break-caption break-file';
+        file.textContent = entry.file;
+        row.append(file);
+      }
+      row.addEventListener('click', () => { if (picked) assign(picked, entry.id); });
+      rows.append(row);
+    }
+    updateControls();
+  }
+
+  function assign(preset, test) {
+    const entry = tests.find(item => item.id === test);
+    if (!entry || entry.duplicate || busy) return;
+    assignment = { preset, test };
+    targetFile.value = '';
+    picked = undefined;
+    result.hidden = true;
+    status.textContent = words[preset] + ' · ' + entry.names.join(' › ');
+    updateControls();
+  }
+
+  async function post(route, body) {
+    const reply = await fetch(route, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+    const data = await reply.json();
+    if (!reply.ok) throw new Error(data.error);
+    return data;
+  }
+
+  function showResult(verdict, hits, output) {
+    find('verdict').textContent = verdict;
+    find('hits').replaceChildren();
+    for (const hit of hits) {
+      const line = document.createElement('li');
+      line.textContent = hit;
+      find('hits').append(line);
+    }
+    find('output').textContent = output;
+    result.hidden = false;
+  }
+
+  load.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    assignment = picked = undefined;
+    targetFile.value = '';
+    status.textContent = words.discovering;
+    result.hidden = true;
+    updateControls();
+    try {
+      const data = await post('discover', {});
+      tests = data.entries;
+      revision = data.revision;
+      find('project').textContent = data.project;
+      filter.hidden = !tests.length;
+      find('load-hint').hidden = tests.length > 0;
+      load.textContent = tests.length ? words.reload : words.load;
+      status.textContent = tests.length ? words.loaded : words.noTests;
+      if (data.code || !tests.length) showResult(data.code ? words.discoveryFailed : words.noTests, [], data.output);
+      renderRows();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      updateControls();
+    }
+  });
+
+  run.addEventListener('click', async () => {
+    if (!assignment || busy) return;
+    busy = true;
+    status.textContent = words.running;
+    result.hidden = true;
+    updateControls();
+    try {
+      const target = targetFile.value || undefined;
+      const data = await post('run', { ...assignment, revision, target });
+      const effect = data.missed ? words.missed : data.hits.length < data.attempted
+        ? words.partial(data.hits.length, data.attempted) : words.applied;
+      const verdict = (data.code ? words.failed + ' (' + data.code + ')' : words.passed) + ' · ' + effect;
+      showResult(verdict, data.hits.map(hit => hit.test + ' · ' + hit.path), data.output);
+      status.textContent = words[assignment.preset] + ' · ' + tests.find(entry => entry.id === assignment.test).names.join(' › ');
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      updateControls();
+    }
+  });
+
+  filter.addEventListener('input', renderRows);
+
+  function clearDrag() {
+    drag = undefined;
+    ghost.hidden = true;
+    for (const row of rows.children) delete row.dataset.over;
+  }
+
+  function targetAt(event) {
+    return document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-target]:not(:disabled)');
+  }
+
+  for (const card of cards) {
+    card.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || busy || !tests.length) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      card.setPointerCapture(event.pointerId);
+    });
+    card.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      drag.moved = true;
+      const target = targetAt(event);
+      for (const row of rows.children) {
+        if (row === target) row.dataset.over = 'true';
+        else delete row.dataset.over;
+      }
+      const bounds = root.getBoundingClientRect();
+      const x = Math.min(Math.max(0, event.clientX - bounds.left + 9), bounds.width - 150);
+      const y = Math.min(Math.max(0, event.clientY - bounds.top + 9), bounds.height - 30);
+      ghost.textContent = words[card.dataset.fault];
+      ghost.style.transform = `translate(${x}px, ${y}px)`;
+      ghost.hidden = false;
+    });
+    card.addEventListener('pointerup', event => {
+      if (drag?.id !== event.pointerId) return;
+      const { moved } = drag;
+      const target = moved ? targetAt(event) : undefined;
+      clearDrag();
+      if (moved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 0);
+      }
+      if (target) assign(card.dataset.fault, Number(target.dataset.target));
+    });
+    card.addEventListener('pointercancel', clearDrag);
+    card.addEventListener('lostpointercapture', clearDrag);
+    card.addEventListener('click', () => {
+      if (suppressClick || busy) return;
+      picked = picked === card.dataset.fault ? undefined : card.dataset.fault;
+      updateControls();
+    });
+  }
+
+  updateControls();
+})();
+</script>
+</body>
+</html>

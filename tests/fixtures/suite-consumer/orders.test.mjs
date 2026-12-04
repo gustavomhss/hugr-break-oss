@@ -9,6 +9,9 @@ beforeEach(async () => {
 });
 
 describe('Checkout', () => {
+  test('can read a saved order', async () => {
+    assert.equal(await readFile('order.json', 'utf8'), 'previous order');
+  });
   for (const name of ['save an order', 'save a retry']) {
     test(name, async t => {
       await saveOtherFile();
@@ -55,3 +58,14 @@ test('parent checkout', async t => {
     t.diagnostic('parent caught the fault in its own body');
   }
 });
+
+describe('Shared name', () => {
+  test('group member', async t => {
+    await saveOrder('group version');
+    assert.equal(await readFile('order.json', 'utf8'), 'group version');
+    t.diagnostic('shared group ran normally');
+  });
+});
+test('Shared name', async () => { await saveOrder('single test version'); });
+test('Duplicate name', () => {});
+test('Duplicate name', () => {});
