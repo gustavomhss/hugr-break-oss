@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HuGR Break · versão compacta</title><link rel="stylesheet" href="styles.css">
+</head>
+<body class="mobile-preview-body">
+  <header class="device-preview-header">
+    <div><h1>O mesmo experimento. Em menos espaço.</h1><p>Protótipo real em uma largura de celular. Todos os controles funcionam.</p></div>
+    <div class="devices" role="group" aria-label="Largura da prévia">
+      <button class="btn compact" data-width="320">320 px</button>
+      <button class="btn compact primary" data-width="390">390 px</button>
+      <a class="btn compact" href="./">Abrir desktop</a>
+    </div>
+  </header>
+  <main class="device-preview-shell">
+    <div class="device-frame" id="device-frame"><iframe title="HuGR Break em largura de celular" id="mobile-app" src="./?state=start&amp;embedded=1"></iframe></div>
+    <p class="device-caption">Selecione um teste, toque em uma condição e rode a suíte. O gesto de arrastar é sempre opcional.</p>
+  </main>
+  <script>
+    const query=new URLSearchParams(location.search);if(!query.has('state'))query.set('state','start');query.set('embedded','1');
+    document.getElementById('mobile-app').src='./?'+query.toString();
+    document.querySelectorAll('[data-width]').forEach(button=>button.addEventListener('click',()=>{
+      document.getElementById('device-frame').style.width=button.dataset.width+'px';
+      document.querySelectorAll('[data-width]').forEach(item=>{item.classList.toggle('primary',item===button);item.setAttribute('aria-pressed',String(item===button))});
+    }));
+  </script>
+</body>
+</html>

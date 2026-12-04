@@ -1,0 +1,19 @@
+{
+  "selection": {
+    "file": "orders.test.mjs",
+    "names": [
+      "Checkout",
+      "save an order"
+    ],
+    "kinds": [
+      "suite",
+      "test"
+    ]
+  },
+  "fault": {
+    "kind": "before-error",
+    "id": "rename",
+    "operation": "rename",
+    "code": "EIO"
+  }
+}

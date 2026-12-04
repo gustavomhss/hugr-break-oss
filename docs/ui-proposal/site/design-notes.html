@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f7">
+  <meta name="description" content="Decisões de UX, evidências reais e contrato de runtime da proposta HuGR Break.">
+  <title>HuGR Break · decisões de design e evidências</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html{scroll-behavior:smooth;scroll-padding-top:24px}.notes-header{height:auto;min-height:82px;gap:24px}.notes-header .header-end{margin-left:auto}.notes-header .brand{text-decoration:none}.notes-header .brand-mark{width:32px;height:36px}.notes-main{max-width:1180px;margin:auto;padding:48px 30px 80px}.notes-hero{max-width:850px;margin-bottom:34px}.notes-hero .eyebrow{font-size:12px;color:var(--accent);margin-bottom:18px}.notes-hero h1{font-size:clamp(32px,4.6vw,46px);font-weight:650;letter-spacing:-1.6px;line-height:1.12;max-width:760px}.notes-lead{font-size:18px;color:#657080;line-height:1.8;margin-top:20px;max-width:790px}.notes-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}.notes-meta .badge{font-size:13px}.notes-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:42px;align-items:start}.notes-toc{position:sticky;top:24px;border-left:1px solid var(--line);padding-left:16px}.notes-toc h2{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin:0 0 15px}.notes-toc a{display:block;padding:8px 0;font-size:14px;color:#627081}.notes-toc a:hover{color:var(--accent);text-decoration:underline}.notes-content{min-width:0}.notes-section{margin-bottom:24px;padding:30px}.notes-section h2{font-size:25px;font-weight:620;letter-spacing:-.8px;margin-bottom:17px}.notes-section h3{font-size:18px;font-weight:620;margin:27px 0 10px;letter-spacing:-.35px}.notes-section p{font-size:16px;line-height:1.8;color:#596575;margin:12px 0}.notes-section p:first-child{margin-top:0}.notes-section strong{color:var(--ink);font-weight:620}.notes-section a:not(.btn):not(.notes-state){color:#a6422c;text-decoration:underline;text-underline-offset:3px}.notes-section ul,.notes-section ol{padding-left:22px;color:#596575;line-height:1.85;font-size:16px;margin:15px 0}.notes-section li{margin:9px 0}.notes-section code{overflow-wrap:anywhere;background:#f0f3f6;padding:2px 5px;border-radius:4px;font-size:13px;color:#4c5969}.notes-callout{padding:17px 20px;border:1px solid #edcbbb;background:#fff7f1;border-radius:9px;margin:20px 0}.notes-callout p{margin:0;font-size:15px;color:#825d4d}.notes-callout strong{color:#713f2d}.notes-neutral{background:#f5f7f9;border-color:var(--line)}.notes-neutral p,.notes-neutral strong{color:#596575}.notes-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:23px 0}.notes-verdict{border-radius:10px;padding:20px;background:var(--dark);color:#fff}.notes-verdict small{font-size:13px;color:#b9c1cd;display:block}.notes-verdict h3{font-size:24px;margin:12px 0 7px;color:#fff;font-weight:620}.notes-verdict p{color:#c6ccd5;font-size:14px;line-height:1.65;margin:0}.notes-verdict.condition{background:#fff2e9;border:1px solid #efd2bf}.notes-verdict.condition small{color:#97715d}.notes-verdict.condition h3{color:#a54c30}.notes-verdict.condition p{color:#916954}.notes-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:20px 0;scrollbar-width:thin}.notes-table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7;min-width:610px}.notes-table th{text-align:left;background:#f6f8fa;font-size:12px;text-transform:uppercase;letter-spacing:.6px;font-weight:650;color:#77818f;padding:14px 15px;border-bottom:1px solid var(--line)}.notes-table td{padding:14px 15px;vertical-align:top;border-bottom:1px solid #edf0f3;color:#596575}.notes-table tr:last-child td{border-bottom:0}.notes-table td:first-child{color:var(--ink);font-weight:550}.notes-table code{font-size:12px;white-space:nowrap}.notes-table caption{caption-side:bottom;text-align:left;font-size:13px;line-height:1.7;padding:13px 15px;color:var(--muted);background:#fbfcfd}.notes-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:19px 0}.notes-state{display:block;padding:15px;border:1px solid var(--line);border-radius:8px;background:#fbfcfd;transition:border-color .15s,background .15s}.notes-state:hover{border-color:#d8a58e;background:#fff8f3}.notes-state strong{display:block;font-size:14px;margin-bottom:5px}.notes-state span{display:block;font-size:13px;color:var(--muted);line-height:1.65}.notes-section pre{background:var(--dark);border-radius:9px;color:#d8dfe8;font-size:13px;line-height:1.8;padding:20px;overflow:auto;max-height:520px;margin:17px 0;scrollbar-width:thin;tab-size:2}.notes-section pre code{background:none;padding:0;color:inherit;font-size:inherit;white-space:pre;overflow-wrap:normal}.notes-section details{border:1px solid var(--line);border-radius:9px;margin:17px 0;padding:0 17px}.notes-section details summary{padding:15px 0;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}.notes-section details pre{margin-top:0}.notes-downloads{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 0}.notes-downloads .btn{font-size:13px}.notes-reference-list{list-style:none!important;padding:0!important}.notes-reference-list li{padding:12px 0;border-bottom:1px solid #eef0f3;margin:0!important;font-size:14px}.notes-reference-list li:last-child{border-bottom:0}.notes-reference-list small{display:block;font-size:13px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.notes-foot{max-width:1180px;margin:0 auto;padding:0 30px 35px;display:flex;justify-content:space-between;gap:18px;color:var(--muted);font-size:13px}.notes-foot a{text-decoration:underline;text-underline-offset:3px}.notes-pill{font-size:12px;color:var(--muted);background:#f0f2f5;border-radius:5px;padding:3px 7px;white-space:nowrap}.notes-good{color:var(--green);font-weight:600}.notes-source{font-size:13px!important;color:var(--muted)!important}.notes-compact{min-width:0}.notes-swatch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:21px 0}.notes-swatch div{border-radius:8px;border:1px solid var(--line);overflow:hidden}.notes-swatch i{display:block;height:42px;background:#f4f5f7}.notes-swatch div:nth-child(2) i{background:#20262f}.notes-swatch div:nth-child(3) i{background:#c85136}.notes-swatch span{display:block;padding:10px 12px;font-size:13px;color:#657080;background:#fff}
+    @media(max-width:850px){.notes-layout{grid-template-columns:minmax(0,1fr);gap:22px}.notes-toc{position:static;border:1px solid var(--line);background:#fff;border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;column-gap:18px;row-gap:2px}.notes-toc h2{width:100%;margin-bottom:5px}.notes-toc a{padding:5px 0}.notes-main{padding-top:32px}.notes-hero{margin-bottom:25px}.notes-section{padding:25px}.notes-header .runtime-tag{display:none}}
+    @media(max-width:480px){.notes-header{padding:17px 19px;min-height:75px}.notes-header .brand-word{font-size:28px}.notes-header .header-divider{display:none}.notes-header .btn{font-size:13px;padding:8px 10px;min-height:40px}.notes-main{padding:28px 16px 50px}.notes-hero h1{font-size:32px;letter-spacing:-1px}.notes-lead{font-size:16px;line-height:1.75}.notes-meta .badge{font-size:11px}.notes-section{padding:22px 18px}.notes-section h2{font-size:23px}.notes-section h3{font-size:17px}.notes-section p,.notes-section ul,.notes-section ol{font-size:15px}.notes-two,.notes-states{grid-template-columns:1fr}.notes-verdict{padding:17px}.notes-callout{padding:15px}.notes-callout p{font-size:14px}.notes-section pre{font-size:12px;padding:15px}.notes-swatch{gap:7px}.notes-swatch span{font-size:11px;padding:9px 7px}.notes-foot{padding:0 20px 28px;display:block}.notes-foot span{display:block;margin-top:10px}.notes-downloads .btn{width:100%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.notes-state{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#notes-content">Pular para as decisões</a>
+  <header class="topbar notes-header">
+    <a href="./" class="brand" aria-label="Voltar à proposta HuGR Break"><svg class="brand-mark" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M7 3h24l-8 16h13L14 41l6-18H5L14 3" fill="currentColor"/></svg><span><span class="brand-parent">HuGR</span><span class="brand-word">break</span></span></a>
+    <span class="header-divider" aria-hidden="true"></span>
+    <span class="runtime-tag">Caderno de design</span>
+    <div class="header-end"><a href="./?state=configured" class="btn primary">Explorar a proposta</a></div>
+  </header>
+  <main class="notes-main">
+    <section class="notes-hero" aria-labelledby="notes-title">
+      <div class="eyebrow">Experiência completa · revisão de design</div>
+      <h1 id="notes-title">O gesto continua simples.<br>O resultado fica claro.</h1>
+      <p class="notes-lead">Escolher um teste, aplicar uma condição, rodar. A proposta organiza esse percurso e preserva o significado de cada evidência — do primeiro experimento até a regra na CI.</p>
+      <div class="notes-meta"><span class="badge warm">Proposta navegável</span><span class="badge">Runtime real · 1b9fa81</span><span class="badge">Linux x64 · Node 24.22.3</span></div>
+    </section>
+    <div class="notes-layout">
+      <nav class="notes-toc" aria-label="Seções do caderno"><h2>Nesta proposta</h2><a href="#direction">Direção visual</a><a href="#flow">Fluxo e interação</a><a href="#evidence">Evidências reais</a><a href="#states">Estados para explorar</a><a href="#contract">Contrato de runtime</a><a href="#reproduce">Reprodução e CI</a><a href="#references">Referências</a></nav>
+      <div class="notes-content" id="notes-content">
+        <section class="panel notes-section" id="direction">
+          <h2>Uma bancada de trabalho clara.</h2>
+          <p>A árvore da suíte, o experimento e a paleta ficam próximos no desktop. O alvo e a condição formam uma única atribuição legível. No celular, testes, experimento e resultado ganham etapas próprias; o gesto de arrastar tem equivalentes por toque e teclado.</p>
+          <div class="notes-swatch" aria-label="Paleta visual"><div><i aria-hidden="true"></i><span>Superfície clara</span></div><div><i aria-hidden="true"></i><span>Carvão</span></div><div><i aria-hidden="true"></i><span>Terracota</span></div></div>
+          <p><strong>Luz sólida, contraste e profundidade discreta.</strong> Carvão destaca a ação principal e a saída da suíte. Terracota conecta a condição da paleta ao alvo selecionado. Verde, vermelho e âmbar comunicam resultados. Bordas finas, espaçamento consistente e pequenos volumes nos ícones dão definição aos controles.</p>
+          <p>A tipografia Inter conduz a leitura; monospace aparece em arquivos, códigos e comandos. A paleta oferece as duas condições disponíveis no runtime de referência: <strong>Disco cheio</strong> e <strong>Erro ao renomear</strong>.</p>
+          <div class="notes-callout"><p><strong>O primeiro uso continua leve.</strong> JSON aparece ao guardar uma regra, depois da experiência. O projeto mantém os testes, o setup e as asserções que já tem.</p></div>
+        </section>
+
+        <section class="panel notes-section" id="flow">
+          <h2>O fluxo, do projeto à repetição.</h2>
+          <ol>
+            <li><strong>Abrir o projeto.</strong> Na implementação atual, o comando local parte da pasta do projeto. Esta proposta abre o exemplo e explica como iniciar a referência local; a página hospedada não acessa o disco do visitante.</li>
+            <li><strong>Descobrir e encontrar.</strong> A ação informa que executará <code>npm test</code>. A lista distingue arquivo, grupo e caso; busca preserva ancestrais e caminho. Nomes duplicados sem identidade inequívoca ficam indisponíveis.</li>
+            <li><strong>Aplicar uma condição.</strong> Arrastar para um grupo/caso ou selecionar o alvo e acionar a condição por clique, toque ou teclado. Outra condição substitui a atual; remover limpa a atribuição. O caminho exato fica em uma opção secundária.</li>
+            <li><strong>Rodar a suíte.</strong> O resumo congela seleção, condição e alvo da tentativa. A saída fica acessível durante a execução. Cancelar passa por um estado de encerramento antes do resultado interrompido.</li>
+            <li><strong>Entender duas respostas.</strong> A suíte passou? A falha realmente aconteceu? A apresentação mantém essas respostas independentes, com o arquivo efetivamente atingido.</li>
+            <li><strong>Repetir ou guardar.</strong> Repetir usa a configuração da execução original. Guardar revela <code>break.fault.json</code> e a receita de replay, incluindo a CI.</li>
+          </ol>
+          <h3>A seleção controla a falha.</h3>
+          <p><strong>“Rodar suíte” executa <code>npm test</code> inteiro.</strong> Selecionar Checkout limita a injeção aos três testes desse grupo; não reduz a suíte a três testes. O exemplo completo tem onze testes.</p>
+          <div class="notes-two"><div class="notes-verdict"><small>RESULTADO DA SUÍTE</small><h3>A suíte falhou</h3><p>9 passaram · 2 falharam<br>Saída do runner: 1</p></div><div class="notes-verdict condition"><small>APLICAÇÃO DA CONDIÇÃO</small><h3>2 de 3 testes</h3><p>Disco cheio em Checkout<br>Arquivo atingido: other.json</p></div></div>
+          <p>Esse é o resultado real do gesto padrão. O arquivo <code>other.json</code> recebe a primeira escrita elegível antes do trecho que trata a recuperação de <code>order.tmp</code>. O alvo exato permite preparar outra tentativa; o resultado anterior mantém sua configuração.</p>
+          <h3>Identidade também faz parte da interface.</h3>
+          <p>Um grupo e um caso chamados <code>Shared name</code> são identidades diferentes. <code>Checkout &gt; unrelated literal name</code> é um nome literal de caso raiz. O frontend preserva os arrays de nomes e tipos; não reconstrói a árvore dividindo texto por separadores.</p>
+          <h3>Teclado e toque têm um caminho completo.</h3>
+          <p>Busca, seleção e aplicação são controles focáveis. <kbd>Tab</kbd> percorre os controles, <kbd>Enter</kbd> seleciona ou aplica, setas navegam na árvore e <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> roda a configuração. Modais recebem foco e <kbd>Esc</kbd> permite sair. No celular, a navegação por etapas evita depender de arrastar.</p>
+        </section>
+
+        <section class="panel notes-section" id="evidence">
+          <h2>Primeiro executamos o exemplo.</h2>
+          <p>O código fixado no commit <code>1b9fa81</code> foi instalado e compilado em Linux x64 com Node <strong>24.22.3</strong>. A descoberta e os experimentos abaixo foram executados pela API local real. O primeiro resultado foi obtido antes de começar o desenho.</p>
+          <div class="notes-table-wrap"><table class="notes-table"><thead><tr><th>Experimento</th><th>Suíte inteira</th><th>Falha confirmada</th><th>Arquivo</th></tr></thead><tbody>
+            <tr><td>Descoberta sem falha</td><td>11 passaram · saída 0</td><td>Não se aplica</td><td>—</td></tr>
+            <tr><td>Disco cheio / Checkout</td><td>9 passaram, 2 falharam · saída 1</td><td>2 de 3</td><td><code>other.json</code></td></tr>
+            <tr><td>Disco cheio / Checkout / alvo exato</td><td>11 passaram · saída 0</td><td>2 de 3</td><td><code>order.tmp</code></td></tr>
+            <tr><td>Renomear / save an order / alvo exato</td><td>11 passaram · saída 0</td><td>1 de 1</td><td><code>order.tmp</code></td></tr>
+            <tr><td>Renomear / save an order / sem alvo exato</td><td>11 passaram · saída 0</td><td>1 de 1</td><td><code>order.tmp</code></td></tr>
+            <tr><td>Disco cheio / save an order</td><td>10 passaram, 1 falhou · saída 1</td><td>1 de 1</td><td><code>other.json</code></td></tr>
+            <tr><td>Renomear / Checkout</td><td>11 passaram · saída 0</td><td>2 de 3</td><td><code>order.tmp</code></td></tr>
+            <tr><td>Disco cheio / can read a saved order</td><td>11 passaram · saída 0</td><td>0 de 1</td><td>Nenhum</td></tr>
+            <tr><td>Cancelamento controlado</td><td>Interrompida · saída 130</td><td>Evidência incompleta</td><td>Não apurado</td></tr>
+          </tbody><caption>Contagens de testes passaram/falharam extraídas da saída capturada do reporter Node. Esses números ainda não são campos estruturados da API da UI.</caption></table></div>
+          <p><strong>CLI verificado:</strong> replay da regra de renomeação retorna 0 e confirma a aplicação. Replay da regra do caso de leitura retorna 3, embora a suíte passe com onze testes. A condição não foi exercitada nesse caso.</p>
+          <p><span class="notes-good">2 de 2 integrações existentes passaram.</span> Os arquivos <code>test-ui.test.ts</code> e <code>test-suite.test.ts</code> cobrem seleção, export/CLI, saída, cancelamento, cleanup de serviços de fixture e rejeição de chamadas obsoletas/origem incorreta.</p>
+          <div class="notes-callout notes-neutral"><p><strong>Cancelamento:</strong> a reprodução utilizou uma cópia temporária da fixture com um processo lento controlado. O runtime retorna evidência incompleta após abortar; <code>hits: []</code> não prova que nenhuma operação aconteceu. A interface mostra “não apurada”, sem converter isso em 0%.</p></div>
+          <p class="notes-source">As respostas capturadas preservam nomes, códigos, contagens, caminhos relativos e tempos. Prefixos temporários absolutos foram substituídos por marcadores de projeto/runtime para apresentação. A fixture é sintética; a execução do runtime sobre ela foi real.</p>
+          <div class="notes-downloads"><a class="btn" href="evidence.json" download="hugr-break-evidence.json">Baixar evidências JSON</a><a class="btn ghost" href="https://github.com/gustavomhss/hugr-break-oss/actions/runs/47244730531" target="_blank" rel="noopener">Ver o CI de referência</a></div>
+        </section>
+
+        <section class="panel notes-section" id="states">
+          <h2>Uma proposta que dá para percorrer.</h2>
+          <p>Os links abrem diretamente cada ponto de revisão. Você também pode percorrer o primeiro uso e chegar aos estados pelas ações da interface.</p>
+          <div class="notes-states">
+            <a class="notes-state" href="./?state=start"><strong>Primeiro contato</strong><span>Exemplo ou instrução de projeto local.</span></a>
+            <a class="notes-state" href="./?state=discovering"><strong>Descoberta</strong><span>Ação explicada, saída e cancelamento.</span></a>
+            <a class="notes-state" href="./?state=configured"><strong>O gesto principal</strong><span>Disco cheio em Checkout, pronto para rodar.</span></a>
+            <a class="notes-state" href="./?state=large"><strong>Suíte grande</strong><span>1.248 casos extras sintéticos para revisar escala.</span></a>
+            <a class="notes-state" href="./?state=partial-fail"><strong>2 de 3 · suíte falhou</strong><span>Captura real, hits em other.json.</span></a>
+            <a class="notes-state" href="./?state=partial-pass"><strong>2 de 3 · suíte passou</strong><span>Captura real, alvo order.tmp.</span></a>
+            <a class="notes-state" href="./?state=full"><strong>1 de 1 · suíte passou</strong><span>Renomeação e recuperação do caso selecionado.</span></a>
+            <a class="notes-state" href="./?state=rename-default"><strong>Renomear sem alvo exato</strong><span>Gesto básico sobre um caso: 1/1 em order.tmp.</span></a>
+            <a class="notes-state" href="./?state=disk-case"><strong>Disco cheio em um caso</strong><span>1/1 em other.json; a suíte registra uma falha.</span></a>
+            <a class="notes-state" href="./?state=rename-group"><strong>Renomear no grupo</strong><span>2/3 em order.tmp; os onze testes passam.</span></a>
+            <a class="notes-state" href="./?state=missed"><strong>0 de 1 · suíte passou</strong><span>Resultado do runner distinto da ausência de hit.</span></a>
+            <a class="notes-state" href="./?state=running"><strong>Execução e cancelamento</strong><span>Saída gravada em ritmo desacelerado para revisão.</span></a>
+            <a class="notes-state" href="./?state=cancelled"><strong>Interrompida</strong><span>Estado terminal com evidência incompleta.</span></a>
+            <a class="notes-state" href="./?state=discovery-failed"><strong>Descoberta com falhas</strong><span>Estado ilustrado com entradas ainda utilizáveis.</span></a>
+            <a class="notes-state" href="./?state=empty"><strong>Nenhum caso reconhecido</strong><span>Vazio ou runner não compatível; saída acessível.</span></a>
+            <a class="notes-state" href="./?state=stale"><strong>Lista desatualizada</strong><span>Atualizar identidades antes da próxima execução.</span></a>
+            <a class="notes-state" href="./?state=disconnected"><strong>Conexão interrompida</strong><span>Estado da execução permanece desconhecido.</span></a>
+            <a class="notes-state" href="./?state=saved"><strong>Guardar uma regra</strong><span>JSON e download depois do experimento.</span></a>
+            <a class="notes-state" href="./?state=ci"><strong>Repetir na CI</strong><span>A regra, a build fixada e o comando de replay.</span></a>
+          </div>
+          <div class="notes-callout"><p><strong>O que está sendo demonstrado:</strong> resultados normais reproduzem capturas reais. Os controles do site não executam seu projeto. As transições temporizadas, o acervo grande, erros de descoberta/sessão e combinações sem captura são material de design identificado. O histórico da prévia não é prova de persistência do runtime.</p></div>
+        </section>
+
+        <section class="panel notes-section" id="contract">
+          <h2>O desenho respeita o que já funciona.</h2>
+          <p>Descoberta, execução, presets de escrita/renomeação, alvo opcional, saída ao vivo, cancelamento e export/replay já existem. Layout, busca, navegação, foco, troca/remoção e apresentação separada dos resultados são mudanças de frontend.</p>
+          <p>Os detalhes abaixo precisam de contratos adicionais para que a versão integrada ofereça a mesma clareza de modo robusto em projetos arbitrários.</p>
+          <div class="notes-table-wrap"><table class="notes-table"><thead><tr><th>Necessidade</th><th>O que falta no contrato atual</th><th>Prioridade</th></tr></thead><tbody>
+            <tr><td>Identidade e resultado por teste</td><td>Eventos estruturados com arquivo, arrays de nomes/tipos, tentativa, outcome e duração. O texto do reporter não é um contrato geral.</td><td>P0</td></tr>
+            <tr><td>Evidência de cada aplicação</td><td>API precisa preservar identidade tipada do hit, arquivo do teste, operação/código e caminho real; hoje reduz para nome unido e caminho.</td><td>P0</td></tr>
+            <tr><td>Cancelamento honesto</td><td>Estado terminal com evidência incompleta e, quando implementado, retenção dos registros válidos antes do abort.</td><td>P0</td></tr>
+            <tr><td>Repetir e guardar o snapshot</td><td>Run ID e regra validada vinculados à execução. Exportar após nova descoberta não pode reinterpretar a seleção antiga.</td><td>P0</td></tr>
+            <tr><td>Reconectar com segurança</td><td>Leitura do estado/resultado por Run ID e retenção limitada. O endpoint atual só conhece a ação ativa.</td><td>P1</td></tr>
+            <tr><td>Projeto antes de descobrir</td><td>Metadata de sessão e capacidades do adaptador sem rodar a suíte; o nome atual chega após a descoberta.</td><td>P1</td></tr>
+            <tr><td>Vazio, incompatibilidade e escala</td><td>Razão tipada de descoberta, progresso incremental com cursor e indicação de truncamento.</td><td>P1</td></tr>
+            <tr><td>Trocar projeto na janela</td><td>Bridge local e nova sessão. Uma página hospedada não pode representar acesso inexistente ao disco.</td><td>P2</td></tr>
+          </tbody></table></div>
+          <p><strong>P0 aqui é requisito de significado.</strong> O frontend pode entregar uma versão honesta usando o resumo agregado e a saída bruta enquanto esses contratos evoluem. A proposta não inclui a implementação desses contratos no runtime.</p>
+          <h3>Três invariantes para a implementação.</h3>
+          <ul><li>Editar o próximo experimento não relabela a execução anterior.</li><li>Uma suíte verde com zero hits permanece uma condição não exercitada.</li><li>Cobertura parcial de grupo não vira automaticamente falha de CI: o contrato atual exige ao menos um hit por selector, não por cada teste.</li></ul>
+          <div class="notes-downloads"><a class="btn" href="RUNTIME-CONTRACT.md" download>Baixar contrato de runtime</a><a class="btn" href="DESIGN.md" download>Baixar decisões de UX</a></div>
+        </section>
+
+        <section class="panel notes-section" id="reproduce">
+          <h2>Repetir com a mesma regra.</h2>
+          <p>O export mantém arquivo, nomes e tipos da seleção, condição e alvo opcional. O comando de produto é <code>npx hugr-break test --fault ./break.fault.json</code> no diretório do projeto. Para revisar o draft atual, use o CLI compilado do commit fixado; o RC público antecede essa UI.</p>
+          <details><summary>Reproduzir a referência local pelo GitHub</summary><pre><code>git clone --branch feat/test-suite-faults https://github.com/gustavomhss/hugr-break-oss.git
+cd hugr-break-oss
+git checkout --detach 1b9fa81aab21822d4f68a5737d80ce4860759a88
+npm ci --ignore-scripts
+npm run build
+repo="$PWD"
+demo="$(mktemp -d)"
+cp tests/fixtures/suite-consumer/* "$demo/"
+cd "$demo"
+node "$repo/dist/cli.js" ui --no-open</code></pre><p>Use Node 24.22.3 ou 26.14.0. Depois de guardar <code>break.fault.json</code> na pasta do exemplo, rode <code>node "$repo/dist/cli.js" test</code>.</p></details>
+          <details><summary>Receita de GitHub Actions com a build de referência</summary><pre><code>name: Break experiment
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+      - name: Install project
+        working-directory: project
+        run: npm ci
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: gustavomhss/hugr-break-oss
+          ref: 1b9fa81aab21822d4f68a5737d80ce4860759a88
+          path: break-runtime
+          persist-credentials: false
+      - name: Build the exact Break reference
+        working-directory: break-runtime
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Replay the saved experiment
+        working-directory: project
+        run: node ../break-runtime/dist/cli.js test --fault ./break.fault.json</code></pre><p>Os checkouts são irmãos: <code>project/</code> e <code>break-runtime/</code>. Assim, o <code>node --test</code> do projeto não descobre acidentalmente os próprios testes do Break. Salve a regra no repositório do projeto antes de rodar esta receita.</p><p class="notes-source">Este workflow é uma receita para revisão; a proposta não disparou um novo GitHub Actions. O CI original e os replays locais são as provas indicadas nesta página.</p></details>
+          <div class="notes-table-wrap"><table class="notes-table notes-compact"><thead><tr><th>Saída</th><th>Significado no CLI</th></tr></thead><tbody><tr><td>0</td><td>Suíte passou e cada selector recebeu ao menos um hit.</td></tr><tr><td>Código da suíte</td><td>Falha do runner preservada; no gesto padrão do exemplo, 1.</td></tr><tr><td>2</td><td>Uso/configuração inválidos ou regra ilegível.</td></tr><tr><td>3</td><td>Suíte passou, mas pelo menos um selector não recebeu hit.</td></tr><tr><td>4</td><td>Erro interno de execução capturado pelo CLI.</td></tr></tbody></table></div>
+          <p>O requisito atual é por selector. Uma condição aplicada em dois dos três testes de Checkout pode produzir sucesso na CI se a suíte passar. Exigir um hit por cada teste seria uma política adicional.</p>
+        </section>
+
+        <section class="panel notes-section" id="references">
+          <h2>Referências e próximo checkpoint.</h2>
+          <p>A entrega é uma proposta navegável para revisão. O PR atual continua sendo a referência funcional; o redesign e os novos contratos não estão integrados ao pacote de runtime por esta entrega. A issue permanece como ponto de revisão do design.</p>
+          <ul class="notes-reference-list">
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/issues/2" target="_blank" rel="noopener">Issue #2 · escopo e revisão de design</a><small>Design the complete HuGR Break UI for existing test suites</small></li>
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/blob/e155d60e3f3432bf34e5fc09c1c1abf514707acb/README.md" target="_blank" rel="noopener">Handoff integral</a><small>Capturas reais, source map e reprodução pelo GitHub.</small></li>
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/pull/1" target="_blank" rel="noopener">PR #1 · baseline funcional</a><small>Branch feat/test-suite-faults, commit fixado 1b9fa81.</small></li>
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/actions/runs/47244730531" target="_blank" rel="noopener">CI do commit de referência</a><small>Linux x64 · Node 24.22.3 e 26.14.0 · sucesso.</small></li>
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/blob/e155d60e3f3432bf34e5fc09c1c1abf514707acb/screenshots/desktop.png" target="_blank" rel="noopener">Captura original desktop</a> · <a href="https://github.com/gustavomhss/hugr-break-oss/blob/e155d60e3f3432bf34e5fc09c1c1abf514707acb/screenshots/mobile.png" target="_blank" rel="noopener">Captura original 320 px</a></li>
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/blob/1b9fa81aab21822d4f68a5737d80ce4860759a88/src/test-ui.ts" target="_blank" rel="noopener">Servidor e API da UI</a> · <a href="https://github.com/gustavomhss/hugr-break-oss/blob/1b9fa81aab21822d4f68a5737d80ce4860759a88/src/test-runner.ts" target="_blank" rel="noopener">Runner e regras</a> · <a href="https://github.com/gustavomhss/hugr-break-oss/blob/1b9fa81aab21822d4f68a5737d80ce4860759a88/src/test-preload.ts" target="_blank" rel="noopener">Interceptação</a></li>
+            <li><a href="https://github.com/gustavomhss/hugr-break-oss/tree/1b9fa81aab21822d4f68a5737d80ce4860759a88/tests/fixtures/suite-consumer" target="_blank" rel="noopener">Fixture ordinária de orders</a> · <a href="https://github.com/gustavomhss/hugr-break-oss/blob/1b9fa81aab21822d4f68a5737d80ce4860759a88/tests/test-ui.test.ts" target="_blank" rel="noopener">Integração UI</a> · <a href="https://github.com/gustavomhss/hugr-break-oss/blob/1b9fa81aab21822d4f68a5737d80ce4860759a88/tests/test-suite.test.ts" target="_blank" rel="noopener">Integração suíte</a></li>
+          </ul>
+          <div class="notes-downloads"><a class="btn primary" href="./?state=start">Percorrer o primeiro uso</a><a class="btn" href="./?state=configured">Abrir o experimento</a></div>
+        </section>
+      </div>
+    </div>
+  <section class="notes-section" style="margin-top:28px"><h2>Verificação da proposta</h2><p><a href="VERIFICATION.md">Relatório de QA e replay da regra baixada</a> · <a href="screenshots/desktop.jpg">Captura desktop</a> · <a href="screenshots/mobile.jpg">Captura celular</a></p><p>A regra efetivamente baixada pela interface foi executada pela CLI de referência: exit 0, 11 testes aprovados, um hit de rename/EIO em order.tmp.</p></section></main>
+  <footer class="notes-foot"><span>HuGR Break · proposta de experiência</span><span><a href="DESIGN.md" download>Decisões de UX</a> · <a href="RUNTIME-CONTRACT.md" download>Contrato de runtime</a> · <a href="evidence.json" download>Evidências</a></span></footer>
+</body>
+</html>

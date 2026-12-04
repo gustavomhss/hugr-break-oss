@@ -1,0 +1,423 @@
+{
+  "baseline": {
+    "sha": "1b9fa81aab21822d4f68a5737d80ce4860759a88",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "executedAt": "2026-12-04T01:57:27.102Z",
+    "project": "demo",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "scope": "Whole suite executes; the selected group/case scopes injection only.",
+    "sources": {
+      "issue": "https://github.com/gustavomhss/hugr-break-oss/issues/2",
+      "handoff": "https://github.com/gustavomhss/hugr-break-oss/blob/e155d60e3f3432bf34e5fc09c1c1abf514707acb/README.md",
+      "pullRequest": "https://github.com/gustavomhss/hugr-break-oss/pull/1",
+      "commit": "https://github.com/gustavomhss/hugr-break-oss/commit/1b9fa81aab21822d4f68a5737d80ce4860759a88",
+      "referenceCI": "https://github.com/gustavomhss/hugr-break-oss/actions/runs/47244730531",
+      "fixture": "https://github.com/gustavomhss/hugr-break-oss/tree/1b9fa81aab21822d4f68a5737d80ce4860759a88/tests/fixtures/suite-consumer"
+    },
+    "presentationNote": "Captured responses from a real local Linux reproduction. The hosted proposal replays these records; it does not execute local projects. Absolute temporary workspace prefixes in output have been replaced by <project>, <cancellation-project> and <break>. Timings and result counts are retained."
+  },
+  "discovery": {
+    "code": 0,
+    "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (6.051226ms)\n  ✔ save an order (2.120686ms)\n  ℹ saved normally\n  ✔ save a retry (1.899802ms)\n  ℹ saved normally\n✔ Checkout (11.175336ms)\n✔ back office saves the same file (1.687422ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (3.178139ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.235571ms)\n✔ parent checkout (2.467257ms)\n▶ Shared name\n  ✔ group member (1.07535ms)\n  ℹ shared group ran normally\n✔ Shared name (1.310224ms)\n✔ Shared name (0.769369ms)\n✔ Duplicate name (0.571ms)\n✔ Duplicate name (0.754517ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 125.417801\n",
+    "cancelled": false,
+    "revision": 1,
+    "project": "demo",
+    "entries": [
+      {
+        "names": [
+          "back office saves the same file"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "test"
+        ],
+        "duplicate": false,
+        "id": 0
+      },
+      {
+        "names": [
+          "Checkout"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "suite",
+        "kinds": [
+          "suite"
+        ],
+        "duplicate": false,
+        "id": 1
+      },
+      {
+        "names": [
+          "Checkout",
+          "can read a saved order"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "suite",
+          "test"
+        ],
+        "duplicate": false,
+        "id": 2
+      },
+      {
+        "names": [
+          "Checkout",
+          "save a retry"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "suite",
+          "test"
+        ],
+        "duplicate": false,
+        "id": 3
+      },
+      {
+        "names": [
+          "Checkout",
+          "save an order"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "suite",
+          "test"
+        ],
+        "duplicate": false,
+        "id": 4
+      },
+      {
+        "names": [
+          "Checkout > unrelated literal name"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "test"
+        ],
+        "duplicate": false,
+        "id": 5
+      },
+      {
+        "names": [
+          "Duplicate name"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "test"
+        ],
+        "duplicate": true,
+        "id": 6
+      },
+      {
+        "names": [
+          "parent checkout"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "test"
+        ],
+        "duplicate": false,
+        "id": 7
+      },
+      {
+        "names": [
+          "parent checkout",
+          "child checkout"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "test",
+          "test"
+        ],
+        "duplicate": false,
+        "id": 8
+      },
+      {
+        "names": [
+          "Shared name"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "suite",
+        "kinds": [
+          "suite"
+        ],
+        "duplicate": false,
+        "id": 9
+      },
+      {
+        "names": [
+          "Shared name",
+          "group member"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "suite",
+          "test"
+        ],
+        "duplicate": false,
+        "id": 10
+      },
+      {
+        "names": [
+          "Shared name"
+        ],
+        "file": "orders.test.mjs",
+        "kind": "test",
+        "kinds": [
+          "test"
+        ],
+        "duplicate": false,
+        "id": 11
+      }
+    ]
+  },
+  "runs": {
+    "diskGroup": {
+      "code": 1,
+      "missed": false,
+      "attempted": 3,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (6.678943ms)\n  ✖ save an order (1.870348ms)\n  ✖ save a retry (2.056819ms)\n✖ Checkout (12.019869ms)\n✔ back office saves the same file (2.686928ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (1.694022ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.245337ms)\n✔ parent checkout (3.742629ms)\n▶ Shared name\n  ✔ group member (1.176692ms)\n  ℹ shared group ran normally\n✔ Shared name (1.352728ms)\n✔ Shared name (0.923381ms)\n✔ Duplicate name (0.581286ms)\n✔ Duplicate name (0.561766ms)\nℹ tests 11\nℹ suites 2\nℹ pass 9\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 106.957\n\n✖ failing tests:\n\ntest at orders.test.mjs:16:5\n✖ save an order (1.870348ms)\n  Error: ENOSPC: injected write failure at <project>/other.json\n      at failIfSelected (file://<break>/dist/test-preload.js:104:37)\n      at fs.writeFile (file://<break>/dist/test-preload.js:115:13)\n      at saveOtherFile (file://<project>/orders.mjs:12:12)\n      at Test.fn (file://<project>/orders.test.mjs:17:13)\n      at node:internal/test_runner/test:1377:18\n      at run (node:diagnostics_channel:186:14)\n      at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)\n      at node:diagnostics_channel:112:18\n      at Channel.runStores (node:diagnostics_channel:195:12)\n      at TestContext.testFn (node:internal/test_runner/test:1374:51) {\n    code: 'ENOSPC',\n    syscall: 'write',\n    path: '<project>/other.json'\n  }\n\ntest at orders.test.mjs:16:5\n✖ save a retry (2.056819ms)\n  Error: ENOSPC: injected write failure at <project>/other.json\n      at failIfSelected (file://<break>/dist/test-preload.js:104:37)\n      at fs.writeFile (file://<break>/dist/test-preload.js:115:13)\n      at saveOtherFile (file://<project>/orders.mjs:12:12)\n      at Test.fn (file://<project>/orders.test.mjs:17:13)\n      at node:internal/test_runner/test:1377:18\n      at run (node:diagnostics_channel:186:14)\n      at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)\n      at node:diagnostics_channel:112:18\n      at Channel.runStores (node:diagnostics_channel:195:12)\n      at TestContext.testFn (node:internal/test_runner/test:1374:51) {\n    code: 'ENOSPC',\n    syscall: 'write',\n    path: '<project>/other.json'\n  }\n",
+      "cancelled": false,
+      "hits": [
+        {
+          "test": "Checkout > save a retry",
+          "path": "other.json"
+        },
+        {
+          "test": "Checkout > save an order",
+          "path": "other.json"
+        }
+      ]
+    },
+    "diskTarget": {
+      "code": 0,
+      "missed": false,
+      "attempted": 3,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (5.694148ms)\n  ✔ save an order (2.762992ms)\n  ℹ ENOSPC: previous order preserved\n  ✔ save a retry (2.443181ms)\n  ℹ ENOSPC: previous order preserved\n✔ Checkout (11.883312ms)\n✔ back office saves the same file (2.11779ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (2.445144ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.249062ms)\n✔ parent checkout (2.451443ms)\n▶ Shared name\n  ✔ group member (0.927558ms)\n  ℹ shared group ran normally\n✔ Shared name (1.112556ms)\n✔ Shared name (0.761757ms)\n✔ Duplicate name (0.508796ms)\n✔ Duplicate name (0.592513ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.170455\n",
+      "cancelled": false,
+      "hits": [
+        {
+          "test": "Checkout > save a retry",
+          "path": "order.tmp"
+        },
+        {
+          "test": "Checkout > save an order",
+          "path": "order.tmp"
+        }
+      ]
+    },
+    "renameCase": {
+      "code": 0,
+      "missed": false,
+      "attempted": 1,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (6.440463ms)\n  ✔ save an order (3.181754ms)\n  ℹ EIO: previous order preserved\n  ✔ save a retry (1.965111ms)\n  ℹ saved normally\n✔ Checkout (12.63084ms)\n✔ back office saves the same file (1.820533ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (2.275007ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.225366ms)\n✔ parent checkout (2.493717ms)\n▶ Shared name\n  ✔ group member (0.981398ms)\n  ℹ shared group ran normally\n✔ Shared name (1.189732ms)\n✔ Shared name (0.830542ms)\n✔ Duplicate name (0.406883ms)\n✔ Duplicate name (0.768879ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 110.363772\n",
+      "cancelled": false,
+      "hits": [
+        {
+          "test": "Checkout > save an order",
+          "path": "order.tmp"
+        }
+      ]
+    },
+    "missed": {
+      "code": 0,
+      "missed": true,
+      "attempted": 1,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (4.123292ms)\n  ✔ save an order (1.549375ms)\n  ℹ saved normally\n  ✔ save a retry (1.243964ms)\n  ℹ saved normally\n✔ Checkout (7.718899ms)\n✔ back office saves the same file (1.117814ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (1.570566ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.102381ms)\n✔ parent checkout (2.115026ms)\n▶ Shared name\n  ✔ group member (0.688778ms)\n  ℹ shared group ran normally\n✔ Shared name (0.850111ms)\n✔ Shared name (0.642588ms)\n✔ Duplicate name (0.43147ms)\n✔ Duplicate name (0.384449ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.417381\n",
+      "cancelled": false,
+      "hits": []
+    },
+    "cancelled": {
+      "code": 130,
+      "missed": true,
+      "attempted": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node stall.mjs\n\nlive-cancellation-marker\n",
+      "cancelled": true,
+      "hits": [],
+      "progressBeforeCancel": {
+        "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node stall.mjs\n\nlive-cancellation-marker\n",
+        "running": true
+      },
+      "cancelAcknowledgement": {
+        "stopping": true
+      },
+      "scenarioNote": "Runtime cancellation reproduction using the handoff fixture, after changing only this temporary fixture command to a controlled slow process. Zero hits/attempted on cancellation reflect discarded records, not confirmed absence of injection."
+    },
+    "renameCaseDefault": {
+      "code": 0,
+      "missed": false,
+      "attempted": 1,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (5.604152ms)\n  ✔ save an order (3.224954ms)\n  ℹ EIO: previous order preserved\n  ✔ save a retry (1.852224ms)\n  ℹ saved normally\n✔ Checkout (12.276525ms)\n✔ back office saves the same file (1.701226ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (2.649325ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.441835ms)\n✔ parent checkout (3.090696ms)\n▶ Shared name\n  ✔ group member (1.463758ms)\n  ℹ shared group ran normally\n✔ Shared name (1.688106ms)\n✔ Shared name (1.222674ms)\n✔ Duplicate name (0.611402ms)\n✔ Duplicate name (1.351669ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.357859\n",
+      "cancelled": false,
+      "hits": [
+        {
+          "test": "Checkout > save an order",
+          "path": "order.tmp"
+        }
+      ]
+    },
+    "diskCase": {
+      "code": 1,
+      "missed": false,
+      "attempted": 1,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (5.654337ms)\n  ✖ save an order (1.73078ms)\n  ✔ save a retry (2.624198ms)\n  ℹ saved normally\n✖ Checkout (11.182164ms)\n✔ back office saves the same file (2.005344ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (1.727976ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.255203ms)\n✔ parent checkout (3.615923ms)\n▶ Shared name\n  ✔ group member (0.880678ms)\n  ℹ shared group ran normally\n✔ Shared name (1.146469ms)\n✔ Shared name (0.814439ms)\n✔ Duplicate name (0.47734ms)\n✔ Duplicate name (0.701678ms)\nℹ tests 11\nℹ suites 2\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.087856\n\n✖ failing tests:\n\ntest at orders.test.mjs:16:5\n✖ save an order (1.73078ms)\n  Error: ENOSPC: injected write failure at <project>/other.json\n      at failIfSelected (file://<break>/dist/test-preload.js:104:37)\n      at fs.writeFile (file://<break>/dist/test-preload.js:115:13)\n      at saveOtherFile (file://<project>/orders.mjs:12:12)\n      at Test.fn (file://<project>/orders.test.mjs:17:13)\n      at node:internal/test_runner/test:1377:18\n      at run (node:diagnostics_channel:186:14)\n      at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)\n      at node:diagnostics_channel:112:18\n      at Channel.runStores (node:diagnostics_channel:195:12)\n      at TestContext.testFn (node:internal/test_runner/test:1374:51) {\n    code: 'ENOSPC',\n    syscall: 'write',\n    path: '<project>/other.json'\n  }\n",
+      "cancelled": false,
+      "hits": [
+        {
+          "test": "Checkout > save an order",
+          "path": "other.json"
+        }
+      ]
+    },
+    "renameGroup": {
+      "code": 0,
+      "missed": false,
+      "attempted": 3,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (4.539266ms)\n  ✔ save an order (2.457947ms)\n  ℹ EIO: previous order preserved\n  ✔ save a retry (1.728487ms)\n  ℹ EIO: previous order preserved\n✔ Checkout (9.533438ms)\n✔ back office saves the same file (1.010224ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (1.665071ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.11384ms)\n✔ parent checkout (2.146177ms)\n▶ Shared name\n  ✔ group member (0.760887ms)\n  ℹ shared group ran normally\n✔ Shared name (0.913137ms)\n✔ Shared name (0.60327ms)\n✔ Duplicate name (0.385031ms)\n✔ Duplicate name (0.454395ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.70541\n",
+      "cancelled": false,
+      "hits": [
+        {
+          "test": "Checkout > save a retry",
+          "path": "order.tmp"
+        },
+        {
+          "test": "Checkout > save an order",
+          "path": "order.tmp"
+        }
+      ]
+    }
+  },
+  "rules": {
+    "renameCase": {
+      "selection": {
+        "file": "orders.test.mjs",
+        "names": [
+          "Checkout",
+          "save an order"
+        ],
+        "kinds": [
+          "suite",
+          "test"
+        ]
+      },
+      "fault": {
+        "kind": "before-error",
+        "id": "rename",
+        "operation": "rename",
+        "code": "EIO",
+        "target": {
+          "path": "order.tmp"
+        }
+      }
+    },
+    "missed": {
+      "selection": {
+        "file": "orders.test.mjs",
+        "names": [
+          "Checkout",
+          "can read a saved order"
+        ],
+        "kinds": [
+          "suite",
+          "test"
+        ]
+      },
+      "fault": {
+        "kind": "before-error",
+        "id": "disk",
+        "operation": "write",
+        "code": "ENOSPC"
+      }
+    }
+  },
+  "cli": {
+    "replay": {
+      "code": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (6.034802ms)\n  ✔ save an order (3.081793ms)\n  ℹ EIO: previous order preserved\n  ✔ save a retry (2.029006ms)\n  ℹ saved normally\n✔ Checkout (12.160962ms)\n✔ back office saves the same file (1.67922ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (2.669672ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.280389ms)\n✔ parent checkout (2.528479ms)\n▶ Shared name\n  ✔ group member (0.970072ms)\n  ℹ shared group ran normally\n✔ Shared name (1.132656ms)\n✔ Shared name (0.692343ms)\n✔ Duplicate name (0.489067ms)\n✔ Duplicate name (0.813476ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 129.985484\nBreak: applied EIO on rename to \"order.tmp\" in \"Checkout > save an order\" (<project>/orders.test.mjs).\n",
+      "rule": {
+        "selection": {
+          "file": "orders.test.mjs",
+          "names": [
+            "Checkout",
+            "save an order"
+          ],
+          "kinds": [
+            "suite",
+            "test"
+          ]
+        },
+        "fault": {
+          "kind": "before-error",
+          "id": "rename",
+          "operation": "rename",
+          "code": "EIO",
+          "target": {
+            "path": "order.tmp"
+          }
+        }
+      }
+    },
+    "missed": {
+      "code": 3,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> test\n> node --test\n\n▶ Checkout\n  ✔ can read a saved order (8.988799ms)\n  ✔ save an order (3.054214ms)\n  ℹ saved normally\n  ✔ save a retry (2.135318ms)\n  ℹ saved normally\n✔ Checkout (15.317628ms)\n✔ back office saves the same file (1.696066ms)\nℹ back office saved normally\n✔ Checkout > unrelated literal name (2.50762ms)\nℹ literal test name saved normally\n▶ parent checkout\n  ✔ child checkout (1.295583ms)\n✔ parent checkout (2.543734ms)\n▶ Shared name\n  ✔ group member (0.976872ms)\n  ℹ shared group ran normally\n✔ Shared name (1.166769ms)\n✔ Shared name (1.986805ms)\n✔ Duplicate name (1.734644ms)\n✔ Duplicate name (0.641137ms)\nℹ tests 11\nℹ suites 2\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 115.128128\nBreak: fault was never applied for \"Checkout > can read a saved order\". Check the selected tests and fixture path undefined.\n"
+    }
+  },
+  "verification": {
+    "referenceCI": "success for the pinned commit, Linux x64, Node 24.22.3 and 26.14.0",
+    "reproduction": "npm ci --ignore-scripts and npm run build succeeded on Node v24.22.3 Linux x64",
+    "integrationLog": "✔ Break runs an ordinary npm test suite and scopes faults to the selected tests (2945.337158ms)\n✔ the local window discovers an ordinary suite and runs the fault dropped on a group or test (1826.382886ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5040.143805\n",
+    "browserPrototype": "Separate verification; not implied by runtime reproduction.",
+    "cancellationScope": "A temporary copy of the fixture used a controlled slow command, node stall.mjs, to make cancellation observable. This proves the actual cancellation API and partial output behavior, not a delayed ordinary orders test run."
+  },
+  "facts": {
+    "wholeSuiteTests": 11,
+    "wholeSuiteGroups": 2,
+    "sourceOfCounts": "Actual Node default reporter output; these counts are not structured fields returned by the UI API.",
+    "selectedCheckoutBodies": 3,
+    "injectionScopeOnly": true,
+    "cliExitCodes": {
+      "0": "Suite succeeded and each configured selector had at least one fault hit.",
+      "1": "Observed example suite failure; the CLI preserves nonzero suite exit status.",
+      "2": "Invalid usage or invalid/unreadable fault configuration.",
+      "3": "Suite exited successfully but at least one configured selector had no hit.",
+      "4": "Internal execution error, unless another child exit code was propagated."
+    },
+    "cancellationCoverage": "Unknown/incomplete. The runtime skips reading records when cancelled; zero hits is not evidence that no fault happened."
+  },
+  "integration": {
+    "command": "node --import tsx --test --test-concurrency=1 tests/test-ui.test.ts tests/test-suite.test.ts",
+    "exitCode": 0,
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "log": "✔ Break runs an ordinary npm test suite and scopes faults to the selected tests (2945.337158ms)\n✔ the local window discovers an ordinary suite and runs the fault dropped on a group or test (1826.382886ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5040.143805\n"
+  },
+  "proposalVerification": {
+    "browserExport": "verification/browser-downloaded-rule.json",
+    "realCliReplay": {
+      "exitCode": 0,
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "hits": 1,
+      "hitPath": "order.tmp",
+      "operation": "rename",
+      "code": "EIO",
+      "diagnostic": "EIO: previous order preserved"
+    },
+    "report": "VERIFICATION.md"
+  }
+}
