@@ -1,0 +1,5 @@
+{
+  "name": "orders-example",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}
