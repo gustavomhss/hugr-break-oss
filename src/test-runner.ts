@@ -29,13 +29,37 @@ export interface SuiteEntry {
 export type SuiteRecord = { type: 'entry'; entry: SuiteEntry } | { type: 'hit'; hit: TestFaultHit }
   | { type: 'attempt' };
 
+function readSelection(value: unknown): Pick<TestFault, 'tests' | 'file' | 'kinds'> {
+  if (!value || typeof value !== 'object' || Array.isArray(value) ||
+      Object.keys(value).some(key => !['file', 'names', 'kinds'].includes(key))) {
+    throw new Error('Expected a saved test selection.');
+  }
+  const { file, names, kinds } = value as { file?: unknown; names?: unknown; kinds?: unknown };
+  if (typeof file !== 'string' || !file.trim() || !Array.isArray(names) || !names.length ||
+      names.some(name => typeof name !== 'string' || !name.length) ||
+      !Array.isArray(kinds) || kinds.length !== names.length ||
+      kinds.some(kind => kind !== 'suite' && kind !== 'test')) {
+    throw new Error('The saved test selection needs a file, names and matching test or suite kinds.');
+  }
+  return { file: resolve(file), tests: [names], kinds };
+}
+
 async function readConfig(path: string): Promise<TestFault> {
   const value: unknown = JSON.parse(await readFile(path, 'utf8'));
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
-      Object.keys(value).some(key => !['tests', 'file', 'fault'].includes(key))) {
-    throw new Error('Expected a fault file with tests, fault and an optional file.');
+      Object.keys(value).some(key => !['tests', 'file', 'fault', 'selection'].includes(key))) {
+    throw new Error('Expected a fault file with tests or a saved selection.');
   }
-  const { tests, file, fault: rawFault } = value as { tests?: unknown; file?: unknown; fault?: unknown };
+  const { tests, file, fault: rawFault, selection } =
+    value as { tests?: unknown; file?: unknown; fault?: unknown; selection?: unknown };
+  const fault = validateFaultProfile(rawFault, 'test-fault');
+  if (fault.kind !== 'before-error' || !['write', 'rename'].includes(fault.operation)) {
+    throw new Error('Test suites support before-error on writeFile (write) and rename.');
+  }
+  if (selection !== undefined) {
+    if (tests !== undefined || file !== undefined) throw new Error('Use either tests or a saved selection.');
+    return { ...readSelection(selection), fault };
+  }
   if (!Array.isArray(tests) || tests.length === 0 ||
       tests.some(test => typeof test !== 'string' || test.split(' > ').some(name => !name || name.trim() !== name))) {
     throw new Error('Set tests to an array of test or group names.');
@@ -43,18 +67,15 @@ async function readConfig(path: string): Promise<TestFault> {
   if (file !== undefined && (typeof file !== 'string' || file.trim().length === 0)) {
     throw new Error('Set file to a test file path.');
   }
-  const fault = validateFaultProfile(rawFault, 'test-fault');
-  if (fault.kind !== 'before-error' || !['write', 'rename'].includes(fault.operation)) {
-    throw new Error('Test suites support before-error on writeFile (write) and rename.');
-  }
   if (!fault.target?.path) throw new Error('Set fault.target.path to the exact fixture path.');
   return { tests: tests.map((name: string) => name.split(' > ')),
     ...(typeof file === 'string' ? { file: resolve(file) } : {}), fault };
 }
 
 function runCommand(
-  command: string[], env: NodeJS.ProcessEnv, onOutput?: (text: string) => void,
+  command: string[], env: NodeJS.ProcessEnv, onOutput?: (text: string) => void, signal?: AbortSignal,
 ): Promise<number> {
+  if (signal?.aborted) return Promise.resolve(130);
   return new Promise((finish, reject) => {
     const group = process.platform !== 'win32';
     const child = spawn(command[0]!, command.slice(1), {
@@ -74,9 +95,17 @@ function runCommand(
         if ((error as NodeJS.ErrnoException).code !== 'ESRCH') process.stderr.write(`Break: ${String(error)}\n`);
       }
     };
+    let escalation: ReturnType<typeof setTimeout> | undefined;
+    const cancel = () => {
+      relay('SIGINT');
+      escalation = setTimeout(() => relay('SIGKILL'), 1500).unref();
+    };
+    signal?.addEventListener('abort', cancel, { once: true });
     process.on('SIGINT', relay);
     process.on('SIGTERM', relay);
     const clean = () => {
+      if (escalation) clearTimeout(escalation);
+      signal?.removeEventListener('abort', cancel);
       process.removeListener('SIGINT', relay);
       process.removeListener('SIGTERM', relay);
     };
@@ -126,7 +155,9 @@ export async function runTestSuite(args: string[]): Promise<number> {
   }
 }
 
-export async function runSuite(command: string[], config?: TestFault, onOutput?: (text: string) => void) {
+export async function runSuite(
+  command: string[], config?: TestFault, onOutput?: (text: string) => void, signal?: AbortSignal,
+) {
   const directory = await mkdtemp(join(tmpdir(), 'break-test-'));
   try {
     const preload = new URL('./test-preload.js', import.meta.url).href;
@@ -135,12 +166,12 @@ export async function runSuite(command: string[], config?: TestFault, onOutput?:
       HUGR_BREAK_TEST_FAULT: JSON.stringify({ config, directory, root: process.cwd() }) };
     delete env.NODE_TEST_CONTEXT;
     delete env.NODE_TEST_WORKER_ID;
-    const code = await runCommand(command, env, onOutput);
+    const code = await runCommand(command, env, onOutput, signal);
     const hits: TestFaultHit[] = [];
     const entries = new Map<string, SuiteEntry & { duplicate: boolean }>();
     let attempts = 0;
     const applied = new Set<number>();
-    for (const name of await readdir(directory)) {
+    for (const name of signal?.aborted ? [] : await readdir(directory)) {
       const record = JSON.parse(await readFile(join(directory, name), 'utf8')) as SuiteRecord;
       if (record.type === 'hit') {
         hits.push(record.hit);

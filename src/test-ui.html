@@ -5,331 +5,361 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HuGR Break</title>
 <style nonce="BREAK_NONCE">
-  #break-app {
+  :root {
     color-scheme: light dark;
-    position: relative;
-    --ink: light-dark(#182528, #e9f2ef);
-    --secondary-ink: light-dark(#506362, #aec3bd);
-    --paper: light-dark(#fbfdfb, #182321);
-    --line: light-dark(#dce7e0, #344742);
-    --subtle: light-dark(#eff5f0, #202e2a);
-    --green: light-dark(#205649, #9ddcbd);
-    --green-bg: light-dark(#e8f6ed, #263e33);
-    --primary-bg: light-dark(#1e5748, #a3e2c1);
-    --primary-text: light-dark(#fff, #172b22);
+    --page: light-dark(#eef2ed, #131a17);
+    --surface: light-dark(#fcfdfb, #1b2420);
+    --muted: light-dark(#f1f4ef, #222e28);
+    --line: light-dark(#dbe3da, #34463e);
+    --ink: light-dark(#1c2b24, #edf6ef);
+    --secondary: light-dark(#506057, #b2c2b7);
+    --accent: light-dark(#225744, #a6dcbf);
+    --accent-ink: light-dark(#fff, #162b20);
+    --accent-soft: light-dark(#e5f1e8, #273e32);
+    --warning: light-dark(#9c4635, #ffb5a5);
+    font: 14px/1.4 system-ui, -apple-system, sans-serif;
     color: var(--ink);
-    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--page);
   }
-  #break-app * { box-sizing: border-box; }
-  #break-app .break-window {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { font-weight: 660; }
+  button, input { font: inherit; color: inherit; }
+  button {
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+    padding: 8px 12px; cursor: pointer; min-width: 0;
   }
-  #break-app .break-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
+  button:hover:not(:disabled) { background: var(--muted); }
+  button:disabled { cursor: default; opacity: .58; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .screen { width: min(1120px, 100%); margin: 0 auto; padding: 24px; }
+  .topbar, .panel-heading, .actions, .context-line, .result-top {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   }
-  #break-app .break-logo {
-    display: inline-grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-    color: var(--primary-text);
-    background: var(--primary-bg);
+  .topbar { padding-bottom: 17px; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-mark {
+    display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
+    width: 35px; height: 35px; border-radius: 9px; font-weight: 720;
   }
-
-  #break-app .break-caption { color: var(--secondary-ink); font-size: 12px; }
-  #break-app .break-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  h1 { font-size: 17px; } h2 { font-size: 16px; } h3 { font-size: 14px; }
+  .support, .file-label, .fault-detail, .hint { font-size: 12px; color: var(--secondary); }
+  .columns { display: grid; grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; padding: 16px; }
+  .panel-heading { justify-content: space-between; margin-bottom: 12px; }
+  .filter, .target-file {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; width: 100%;
   }
-  #break-app .break-pane { min-width: 0; padding: 16px; }
-  #break-app .break-pane + .break-pane { border-left: 1px solid var(--line); }
-  #break-app .break-title { font-size: 14px; font-weight: 650; margin: 0 0 10px; }
-  #break-app .break-list { display: grid; gap: 3px; max-height: min(45vh, 400px); overflow-y: auto; }
-  #break-app .break-file { padding: 7px 8px 2px; overflow-wrap: anywhere; }
-  #break-app button {
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    background: transparent;
-    border: 0;
-    border-radius: 8px;
-    min-width: 0;
+  .test-list { margin-top: 8px; max-height: 390px; overflow-y: auto; overflow-wrap: anywhere; }
+  .file-label { padding: 9px 7px 4px; font-family: ui-monospace, monospace; }
+  .tree-row { display: flex; align-items: center; gap: 2px; padding-inline-start: calc(var(--depth, 0) * 14px); }
+  .tree-row .toggle { flex: 0 0 29px; padding: 5px 4px; border: 0; background: transparent; }
+  .toggle-gap { flex: 0 0 29px; }
+  .test-row {
+    display: flex; gap: 7px; align-items: baseline; justify-content: space-between; flex: 1;
+    border: 1px solid transparent; padding: 7px; text-align: left; overflow-wrap: anywhere;
   }
-  #break-app button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-  #break-app .break-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px 8px;
-    width: 100%;
-    min-height: 36px;
-    padding: 6px 8px;
-    border: 1px solid transparent;
-    overflow-wrap: anywhere;
-    font-size: 13px;
+  .test-row[aria-pressed="true"], .test-row[data-over] { background: var(--accent-soft); border-color: var(--accent); }
+  .test-row[data-over] { border-style: dashed; }
+  .test-name { min-width: 0; }
+  .test-row[data-group] .test-name { font-weight: 660; }
+  .test-fault { color: var(--accent); font-size: 12px; }
+  .empty { padding: 22px 4px 12px; color: var(--secondary); }
+  .context { min-width: 0; padding: 11px; border-radius: 8px; background: var(--muted); margin-bottom: 14px; }
+  .context-line { justify-content: space-between; }
+  .context-name { overflow-wrap: anywhere; font-weight: 650; }
+  .context-file { margin-top: 3px; overflow-wrap: anywhere; }
+  .faults { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 7px 0; }
+  .fault {
+    display: flex; align-items: flex-start; gap: 7px; text-align: left;
+    touch-action: none; user-select: none; cursor: grab;
   }
-
-  #break-app .break-row:hover { background: var(--subtle); }
-  #break-app .break-row.break-targeted { background: var(--green-bg); color: var(--green); }
-  #break-app .break-row[data-over="true"] { border: 1px dashed var(--green); background: var(--green-bg); }
-  #break-app .break-child { padding-inline-start: 24px; }
-  #break-app .break-group { font-weight: 650; }
-  #break-app .break-tag { color: var(--green); font-size: 12px; margin-inline-start: auto; }
-  #break-app .break-fault {
-    display: grid;
-    grid-template-columns: 16px minmax(0, 1fr);
-    align-items: center;
-    gap: 9px;
-    width: 100%;
-    min-height: 42px;
-    border: 1px solid var(--line);
-    background: var(--subtle);
-    padding: 8px 10px;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    font-size: 13px;
+  .fault[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .fault-copy { min-width: 0; overflow-wrap: anywhere; }
+  .fault-name { display: block; font-weight: 650; }
+  .fault-detail { display: block; margin-top: 3px; }
+  .hint { margin: 8px 0 12px; }
+  .configuration { margin: 5px 0 10px; }
+  summary { cursor: pointer; }
+  .target-file { margin-top: 6px; }
+  .actions { margin-top: 12px; }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 660; }
+  .primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.94); }
+  .quiet { background: transparent; }
+  .status { margin-top: 8px; color: var(--secondary); min-height: 16px; overflow-wrap: anywhere; }
+  .results { margin-top: 14px; }
+  .result-top { justify-content: space-between; }
+  #break-verdict { display: block; overflow-wrap: anywhere; }
+  #break-hits { list-style: none; padding: 0; margin: 6px 0; }
+  #break-hits li { padding: 4px 0; overflow-wrap: anywhere; }
+  .results pre {
+    white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow: auto;
+    padding: 9px; background: var(--muted); border-radius: 7px; font-size: 12px;
   }
-  #break-app .break-fault + .break-fault { margin-top: 6px; }
-  #break-app .break-fault:active { cursor: grabbing; }
-  #break-app .break-fault[aria-pressed="true"] { background: var(--green-bg); border-color: var(--green); }
-  #break-app .break-ghost {
-    position: absolute;
-    z-index: 1;
-    pointer-events: none;
-    left: 0;
-    top: 0;
-    max-width: 150px;
-    padding: 5px 8px;
-    background: var(--primary-bg);
-    color: var(--primary-text);
-    border-radius: 6px;
-    font-size: 12px;
+  .drag-label {
+    position: fixed; z-index: 3; pointer-events: none; top: 0; left: 0;
+    max-width: 160px; padding: 6px 9px; border-radius: 6px;
+    background: var(--accent); color: var(--accent-ink);
   }
-  #break-app .break-hint { margin: 10px 0 0; min-height: 32px; }
-  #break-app .break-footer {
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 12px 16px;
-  }
-  #break-app .break-status { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
-  #break-app .break-run {
-    background: var(--primary-bg);
-    color: var(--primary-text);
-    min-height: 38px;
-    padding: 7px 13px;
-    font-weight: 650;
-  }
-  #break-app .break-run:disabled { background: var(--subtle); color: var(--secondary-ink); }
-  #break-app .break-result {
-    border-top: 1px solid var(--line);
-    padding: 12px 16px 16px;
-    font-size: 13px;
-  }
-  #break-app .break-result ul { list-style: none; padding: 0; margin: 7px 0 0; }
-  #break-app .break-result li {
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px;
-    padding-top: 5px; overflow-wrap: anywhere;
-  }
-  #break-app [hidden] { display: none !important; }
-  @media (max-width: 520px) {
-    #break-app .break-grid { grid-template-columns: minmax(0, 1fr); }
-    #break-app .break-pane + .break-pane { border-left: 0; border-top: 1px solid var(--line); grid-row: 1; }
+  @media (max-width: 700px) {
+    .screen { padding: 12px; }
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .test-list { max-height: 38vh; }
   }
   @media (pointer: coarse) {
-    #break-app .break-row, #break-app .break-fault, #break-app .break-run { min-height: 44px; }
-  }
-
-  body { margin: 0; min-width: 0; background: light-dark(#f0f5f1, #111916); }
-  #break-app .break-window { margin: 28px auto; max-width: 880px; }
-  #break-app .break-loader { margin: 13px 0 0; }
-  #break-app .break-loader[data-loaded] { background: var(--subtle); color: var(--ink); }
-  #break-app .break-filter {
-    color: inherit;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 7px 9px;
-    margin-bottom: 8px;
-    width: 100%;
-  }
-  #break-app .break-path { margin-top: 12px; display: grid; gap: 4px; }
-  #break-app .break-path input { margin: 0; }
-  #break-app .break-result pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    max-height: 280px;
-    overflow: auto;
-    padding: 8px;
-    background: var(--subtle);
-    border-radius: 7px;
-  }
-  #break-app .break-result details { margin-top: 8px; }
-  #break-app button:disabled { cursor: default; opacity: .72; }
-  @media (max-width: 920px) { #break-app .break-window { margin: 12px; } }
-  @media (max-width: 520px) {
-    #break-app .break-pane + .break-pane { border-top: 0; border-bottom: 1px solid var(--line); }
+    .test-row, .toggle, .fault, .actions button { min-height: 44px; }
   }
 </style>
 </head>
 <body>
-<div id="break-app">
-  <main class="break-window">
-    <header class="break-header">
-      <span class="break-logo" aria-hidden="true">B</span>
-      <strong>HuGR Break</strong>
-      <span class="break-caption" id="break-project"></span>
-    </header>
-    <div class="break-grid">
-      <section class="break-pane" aria-labelledby="break-tests">
-        <h2 class="break-title" id="break-tests" data-text="tests">Project tests</h2>
-        <p class="break-caption" id="break-load-hint" data-text="loadHint">Runs your existing npm test script to find tests.</p>
-        <input class="break-filter" id="break-filter" type="search" hidden>
-        <div class="break-list" id="break-rows"></div>
-        <button class="break-run break-loader" id="break-load" type="button" data-text="load">Load tests</button>
-      </section>
-      <section class="break-pane" aria-labelledby="break-faults">
-        <h2 class="break-title" id="break-faults" data-text="faults">Faults</h2>
-        <button class="break-fault" type="button" data-fault="disk" aria-pressed="false" disabled><span aria-hidden="true">⠿</span><span data-text="disk">Disk full</span></button>
-        <button class="break-fault" type="button" data-fault="rename" aria-pressed="false" disabled><span aria-hidden="true">⠿</span><span data-text="rename">Rename error</span></button>
-        <p class="break-caption break-hint" id="break-hint" data-text="dragHint">Drag a fault onto a group or test.</p>
-        <label class="break-path" id="break-path-label" hidden>
-          <span class="break-caption" data-text="target">Target file (optional)</span>
-          <input class="break-filter" id="break-path" type="text" spellcheck="false">
-        </label>
-      </section>
+<main class="screen">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div><h1>HuGR Break</h1><p id="break-project" class="support" data-text="local">Local test project</p></div>
     </div>
-    <div class="break-footer">
-      <span class="break-status" id="break-status" aria-live="polite"></span>
-      <button class="break-run" id="break-run" type="button" data-text="run" disabled>Run suite</button>
-    </div>
-    <section class="break-result" id="break-result" aria-live="polite" hidden>
-      <strong id="break-verdict"></strong>
-      <ul id="break-hits"></ul>
-      <details><summary data-text="output">Suite output</summary><pre id="break-output"></pre></details>
+    <button id="break-load" type="button" data-text="load">Load tests</button>
+  </header>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="test-heading">
+      <div class="panel-heading">
+        <h2 id="test-heading" data-text="tests">Project tests</h2>
+        <span id="break-count" class="support"></span>
+      </div>
+      <input id="break-filter" class="filter" type="search" hidden>
+      <p id="break-empty" class="empty" data-text="loadHint">Load the tests from this project's npm test script.</p>
+      <div id="break-rows" class="test-list"></div>
     </section>
-  </main>
-  <span class="break-ghost" aria-hidden="true" hidden></span>
-</div>
+
+    <section class="panel" aria-labelledby="experiment-heading">
+      <div class="panel-heading"><h2 id="experiment-heading" data-text="experiment">Experiment</h2></div>
+      <div class="context">
+        <div class="context-line">
+          <span class="context-name" id="break-selection" data-text="noSelection">Choose a group or test</span>
+          <span class="support" id="break-condition"></span>
+        </div>
+        <p class="context-file support" id="break-selection-file" hidden></p>
+      </div>
+      <h3 data-text="faults">Faults</h3>
+      <div class="faults">
+        <button class="fault" data-fault="disk" type="button" aria-pressed="false" disabled>
+          <span aria-hidden="true">⠿</span><span class="fault-copy"><span class="fault-name" data-text="disk">Disk full</span><span class="fault-detail">ENOSPC</span></span>
+        </button>
+        <button class="fault" data-fault="rename" type="button" aria-pressed="false" disabled>
+          <span aria-hidden="true">⠿</span><span class="fault-copy"><span class="fault-name" data-text="rename">Rename error</span><span class="fault-detail">EIO</span></span>
+        </button>
+      </div>
+      <p class="hint" id="break-hint" data-text="dragHint">Drag a fault onto a group or test, or click both.</p>
+      <details id="break-path-label" class="configuration" hidden>
+        <summary data-text="target">Target file (optional)</summary>
+        <input id="break-path" class="target-file" type="text" spellcheck="false">
+      </details>
+      <div class="actions">
+        <button class="primary" id="break-run" type="button" data-text="run" disabled>Run suite</button>
+        <button id="break-cancel" type="button" data-text="cancel" hidden>Cancel</button>
+        <button class="quiet" id="break-remove" type="button" data-text="remove" hidden>Remove fault</button>
+        <button class="quiet" id="break-download" type="button" data-text="download" hidden>Download rule</button>
+      </div>
+      <p class="status" id="break-status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <section id="break-result" class="panel results" aria-labelledby="results-heading" hidden>
+    <div class="result-top"><h2 id="results-heading" data-text="results">Run result</h2></div>
+    <p id="break-run-summary" class="support" hidden></p>
+    <strong id="break-verdict" aria-live="polite"></strong>
+    <ul id="break-hits"></ul>
+    <details id="break-console"><summary data-text="output">Suite output</summary><pre id="break-output"></pre></details>
+  </section>
+</main>
+<span class="drag-label" id="break-ghost" aria-hidden="true" hidden></span>
 <script nonce="BREAK_NONCE">
 (() => {
   const pt = navigator.language.toLowerCase().startsWith('pt');
   document.documentElement.lang = pt ? 'pt-BR' : 'en';
   const words = pt ? {
-    tests:'Testes do projeto', faults:'Falhas', load:'Carregar testes', reload:'Atualizar testes',
-    loadHint:'Roda o npm test do projeto para encontrar os testes.', filter:'Buscar teste',
-    disk:'Disco cheio', rename:'Erro ao renomear', dragHint:'Arraste uma falha para um grupo ou teste.',
+    local:'Projeto local', tests:'Testes do projeto', faults:'Falhas', experiment:'Experimento',
+    load:'Carregar testes', reload:'Atualizar testes', loadHint:'Carregue os testes do npm test deste projeto.',
+    filter:'Buscar teste', noSelection:'Escolha um grupo ou teste', count:n => n + ' testes',
+    disk:'Disco cheio', rename:'Erro ao renomear', dragHint:'Arraste a falha para um teste ou clique nos dois.',
     clickHint:'Agora clique em um grupo ou teste.', run:'Rodar suíte', output:'Saída da suíte',
-    target:'Arquivo-alvo (opcional)', firstFile:'Primeiro arquivo atingido', discovering:'Carregando testes…', running:'Rodando a suíte…', loaded:'Escolha uma falha para começar.',
-    noTests:'Nenhum teste do node:test foi encontrado.', discoveryFailed:'A suíte falhou ao carregar os testes.',
+    target:'Arquivo-alvo (opcional)', firstFile:'Primeiro arquivo atingido', cancel:'Cancelar',
+    remove:'Remover falha', download:'Baixar regra', results:'Resultado da execução',
+    discovering:'Carregando testes…', running:'Rodando a suíte…', stopping:'Cancelando a execução…',
+    noTests:'Nenhum teste do node:test foi encontrado.', noMatches:'Nenhum teste corresponde à busca.',
+    discoveryFailed:'A suíte falhou ao carregar os testes.', cancelled:'Execução cancelada',
     passed:'A suíte passou', failed:'A suíte falhou', applied:'Falha aplicada', missed:'A falha selecionada não ocorreu',
-    group:'Grupo ', duplicate:'Nome repetido no mesmo arquivo', partial:(hits, total) => `Falha aplicada em ${hits} de ${total} testes`,
+    duplicate:'Nome repetido no mesmo arquivo', partial:(hits, total) => 'Falha aplicada em ' + hits + ' de ' + total + ' testes', group:'Grupo ',
+    collapse:'Recolher ', expand:'Expandir ',
   } : {
-    tests:'Project tests', faults:'Faults', load:'Load tests', reload:'Reload tests',
-    loadHint:'Runs your existing npm test script to find tests.', filter:'Find a test',
-    disk:'Disk full', rename:'Rename error', dragHint:'Drag a fault onto a group or test.',
+    local:'Local test project', tests:'Project tests', faults:'Faults', experiment:'Experiment',
+    load:'Load tests', reload:'Reload tests', loadHint:'Load tests from this project’s npm test script.',
+    filter:'Find a test', noSelection:'Choose a group or test', count:n => n + ' tests',
+    disk:'Disk full', rename:'Rename error', dragHint:'Drag a fault onto a test, or click both.',
     clickHint:'Now click a group or test.', run:'Run suite', output:'Suite output',
-    target:'Target file (optional)', firstFile:'First file reached', discovering:'Loading tests…', running:'Running the suite…', loaded:'Choose a fault to begin.',
-    noTests:'No node:test cases were found.', discoveryFailed:'The suite failed while loading tests.',
+    target:'Target file (optional)', firstFile:'First file reached', cancel:'Cancel',
+    remove:'Remove fault', download:'Download rule', results:'Run result',
+    discovering:'Loading tests…', running:'Running the suite…', stopping:'Cancelling the run…',
+    noTests:'No node:test cases were found.', noMatches:'No tests match the search.',
+    discoveryFailed:'The suite failed while loading tests.', cancelled:'Run cancelled',
     passed:'Suite passed', failed:'Suite failed', applied:'Fault applied', missed:'The selected fault did not occur',
-    group:'Group ', duplicate:'Repeated name in this file', partial:(hits, total) => `Fault applied in ${hits} of ${total} tests`,
+    duplicate:'Repeated name in this file', partial:(hits, total) => 'Fault applied in ' + hits + ' of ' + total + ' tests', group:'Group ',
+    collapse:'Collapse ', expand:'Expand ',
   };
-  const root = document.getElementById('break-app');
   const find = id => document.getElementById('break-' + id);
   const rows = find('rows'), filter = find('filter'), load = find('load'), run = find('run');
-  const testRows = () => rows.querySelectorAll('[data-target]');
-  const status = find('status'), result = find('result'), ghost = root.querySelector('.break-ghost');
-  const cards = Array.from(root.querySelectorAll('[data-fault]'));
-  const targetFile = find('path');
-  let tests = [], picked, assignment, drag, revision = 0;
-  let busy = false, suppressClick = false;
+  const status = find('status'), result = find('result'), ghost = find('ghost'), targetFile = find('path');
+  const cards = Array.from(document.querySelectorAll('[data-fault]'));
+  const collapsed = new Set();
+  let tests = [], parents = new Set(), picked, assignment, current, drag, revision = 0;
+  let busy = false, stopping = false, suppressClick = false, activeId;
 
-  for (const node of root.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
   filter.setAttribute('aria-label', words.filter);
   filter.placeholder = words.filter;
+  targetFile.setAttribute('aria-label', words.target);
   targetFile.placeholder = words.firstFile;
 
+  function identity(entry, length = entry.names.length) {
+    return JSON.stringify([entry.file, entry.names.slice(0, length), entry.kinds.slice(0, length)]);
+  }
+  function label(entry) {
+    return entry.names.join(' › ');
+  }
+  function testRows() {
+    return rows.querySelectorAll('[data-target]');
+  }
+  function scopedEntry(id) {
+    return tests.find(item => item.id === id && !item.duplicate);
+  }
+
   function updateControls() {
+    const selected = scopedEntry(current);
+    find('selection').textContent = selected ? label(selected) : words.noSelection;
+    find('selection-file').textContent = selected?.file ?? '';
+    find('selection-file').hidden = !selected;
+    find('condition').textContent = assignment ? words[assignment.preset] : '';
     for (const card of cards) {
       card.disabled = busy || !tests.length;
-      card.setAttribute('aria-pressed', String(card.dataset.fault === picked));
+      card.setAttribute('aria-pressed', String(card.dataset.fault === (picked ?? assignment?.preset)));
     }
     for (const row of testRows()) {
-      const selected = Number(row.dataset.target) === assignment?.test;
-      row.classList.toggle('break-targeted', selected);
-      const tag = row.querySelector('.break-tag');
-      tag.hidden = !selected;
-      tag.textContent = selected ? words[assignment.preset] : '';
+      const id = Number(row.dataset.target);
+      const applied = id === assignment?.test;
+      row.setAttribute('aria-pressed', String(id === current));
+      const tag = row.querySelector('.test-fault');
+      tag.hidden = !applied;
+      tag.textContent = applied ? words[assignment.preset] : '';
       row.disabled = busy || row.dataset.duplicate === 'true';
     }
     find('hint').textContent = picked ? words.clickHint : words.dragHint;
     run.disabled = busy || !assignment;
+    find('remove').hidden = busy || !assignment;
+    find('download').hidden = busy || !assignment;
+    find('cancel').hidden = !busy;
     find('path-label').hidden = !assignment;
     targetFile.disabled = busy;
     load.disabled = busy;
   }
 
+  function choose(id) {
+    if (busy || !scopedEntry(id)) return;
+    if (picked) {
+      assign(picked, id);
+      return;
+    }
+    if (current !== id) clearAssignment();
+    current = id;
+    updateControls();
+  }
+
+  function clearAssignment() {
+    assignment = picked = undefined;
+    targetFile.value = '';
+    find('path-label').open = false;
+  }
+
+  function assign(preset, id) {
+    if (!scopedEntry(id) || busy) return;
+    clearAssignment();
+    current = id;
+    assignment = { preset, test: id };
+    updateControls();
+  }
+
   function renderRows() {
     rows.replaceChildren();
     const query = filter.value.toLowerCase().trim();
-    let listedFile;
+    let listedFile, visible = 0;
     for (const entry of tests) {
-      const full = entry.names.join(' › ');
-      if (!(entry.file + ' ' + full).toLowerCase().includes(query)) continue;
+      const name = label(entry);
+      const key = identity(entry);
+      if (query && !(entry.file + ' ' + name).toLowerCase().includes(query)) continue;
+      if (!query && entry.names.some((_, index) => index > 0 && collapsed.has(identity(entry, index)))) continue;
       if (listedFile !== entry.file) {
         listedFile = entry.file;
         const file = document.createElement('div');
-        file.className = 'break-caption break-file';
+        file.className = 'file-label';
         file.textContent = listedFile;
         rows.append(file);
       }
+      visible++;
+      const line = document.createElement('div');
+      line.className = 'tree-row';
+      line.style.setProperty('--depth', Math.min(entry.names.length - 1, 5));
+      if (parents.has(key) && !query) {
+        const toggle = document.createElement('button');
+        toggle.className = 'toggle';
+        toggle.type = 'button';
+        toggle.dataset.identity = key;
+        toggle.textContent = collapsed.has(key) ? '▸' : '▾';
+        toggle.setAttribute('aria-expanded', String(!collapsed.has(key)));
+        toggle.setAttribute('aria-label', (collapsed.has(key) ? words.expand : words.collapse) + name);
+        toggle.addEventListener('click', () => {
+          if (collapsed.has(key)) collapsed.delete(key);
+          else collapsed.add(key);
+          renderRows();
+          Array.from(rows.querySelectorAll('.toggle')).find(button => button.dataset.identity === key)?.focus();
+        });
+        line.append(toggle);
+      } else {
+        const space = document.createElement('span');
+        space.className = 'toggle-gap';
+        line.append(space);
+      }
       const row = document.createElement('button');
       row.type = 'button';
-      row.className = 'break-row ' + (entry.kind === 'suite' ? 'break-group' : '') +
-        (entry.names.length > 1 ? ' break-child' : '');
+      row.className = 'test-row';
       row.dataset.target = String(entry.id);
+      if (entry.kind === 'suite') row.dataset.group = '';
+      row.setAttribute('aria-label', (entry.kind === 'suite' ? words.group : '') + name + ' · ' + entry.file);
       if (entry.duplicate) {
         row.dataset.duplicate = 'true';
         row.title = words.duplicate;
       }
-      row.setAttribute('aria-label', (entry.kind === 'suite' ? words.group : '') + full + ' · ' + entry.file);
-      const name = document.createElement('span');
-      name.textContent = entry.names.at(-1);
+      const leaf = document.createElement('span');
+      leaf.className = 'test-name';
+      leaf.textContent = query ? name : entry.names.at(-1);
       const tag = document.createElement('span');
-      tag.className = 'break-tag';
+      tag.className = 'test-fault';
       tag.hidden = true;
-      row.append(name, tag);
-      row.addEventListener('click', () => { if (picked) assign(picked, entry.id); });
-      rows.append(row);
+      row.append(leaf, tag);
+      row.addEventListener('click', () => choose(entry.id));
+      line.append(row);
+      rows.append(line);
     }
+    find('empty').hidden = visible > 0;
+    find('empty').textContent = tests.length ? words.noMatches : revision ? words.noTests : words.loadHint;
     updateControls();
   }
 
-  function assign(preset, test) {
-    const entry = tests.find(item => item.id === test);
-    if (!entry || entry.duplicate || busy) return;
-    assignment = { preset, test };
-    targetFile.value = '';
-    picked = undefined;
-    result.hidden = true;
-    status.textContent = words[preset] + ' · ' + entry.names.join(' › ');
-    updateControls();
-  }
-
-  async function post(route, body) {
-    const reply = await fetch(route, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  async function post(route, body, id) {
+    const reply = await fetch(route, { method:'POST',
+      headers:{'Content-Type':'application/json', 'X-Break-Action':id}, body:JSON.stringify(body) });
     const data = await reply.json();
     if (!reply.ok) throw new Error(data.error);
     return data;
@@ -347,56 +377,118 @@
     result.hidden = false;
   }
 
-  load.addEventListener('click', async () => {
+  async function withProgress(message, action, summary = '') {
     if (busy) return;
     busy = true;
-    assignment = picked = undefined;
-    targetFile.value = '';
-    status.textContent = words.discovering;
-    result.hidden = true;
+    const id = activeId = crypto.randomUUID();
+    stopping = false;
+    find('cancel').disabled = true;
+    status.textContent = message;
+    find('run-summary').textContent = summary;
+    find('run-summary').hidden = !summary;
+    showResult(message, [], '');
+    find('console').open = true;
     updateControls();
+    let canPoll = true;
+    async function poll() {
+      try {
+        const response = await fetch('progress', { headers:{'X-Break-Action':id} });
+        const data = await response.json();
+        if (canPoll && data.running) {
+          find('output').textContent = data.output;
+          find('cancel').disabled = stopping;
+        }
+      } catch { /* The final request reports errors from the local window. */ }
+    }
+    const timer = setInterval(poll, 500);
     try {
-      const data = await post('discover', {});
-      tests = data.entries;
-      revision = data.revision;
-      find('project').textContent = data.project;
-      filter.hidden = !tests.length;
-      find('load-hint').hidden = tests.length > 0;
-      load.textContent = tests.length ? words.reload : words.load;
-      load.toggleAttribute('data-loaded', tests.length > 0);
-      status.textContent = tests.length ? words.loaded : words.noTests;
-      if (data.code || !tests.length) showResult(data.code ? words.discoveryFailed : words.noTests, [], data.output);
-      renderRows();
+      await action(() => { canPoll = false; }, id);
     } catch (error) {
+      canPoll = false;
       status.textContent = error.message;
+      showResult(error.message, [], find('output').textContent);
     } finally {
+      canPoll = false;
+      clearInterval(timer);
       busy = false;
+      activeId = undefined;
       updateControls();
     }
-  });
+  }
 
-  run.addEventListener('click', async () => {
-    if (!assignment || busy) return;
-    busy = true;
-    status.textContent = words.running;
-    result.hidden = true;
-    updateControls();
-    try {
-      const target = targetFile.value || undefined;
-      const data = await post('run', { ...assignment, revision, target });
+  load.addEventListener('click', () => withProgress(words.discovering, async (stopPolling, id) => {
+    const data = await post('discover', {}, id);
+    stopPolling();
+    if (data.cancelled) {
+      status.textContent = words.cancelled;
+      showResult(words.cancelled, [], data.output);
+      return;
+    }
+    clearAssignment();
+    current = undefined;
+    revision = data.revision;
+    tests = data.entries;
+    parents = new Set(tests.flatMap(entry => entry.names.slice(1).map((_, index) => identity(entry, index + 1))));
+    find('project').textContent = data.project;
+    find('count').textContent = words.count(tests.filter(entry => entry.kind === 'test').length);
+    filter.hidden = !tests.length;
+    filter.value = '';
+    load.textContent = tests.length ? words.reload : words.load;
+    status.textContent = data.code ? words.discoveryFailed : '';
+    if (data.code || !tests.length) showResult(data.code ? words.discoveryFailed : words.noTests, [], data.output);
+    else result.hidden = true;
+    renderRows();
+  }));
+
+  run.addEventListener('click', () => {
+    if (!assignment) return;
+    const target = targetFile.value || undefined;
+    const entry = scopedEntry(assignment.test);
+    const summary = [words[assignment.preset], label(entry), entry.file, target].filter(Boolean).join(' · ');
+    withProgress(words.running, async (stopPolling, id) => {
+      const data = await post('run', { ...assignment, revision, target }, id);
+      stopPolling();
       const effect = data.missed ? words.missed : data.hits.length < data.attempted
         ? words.partial(data.hits.length, data.attempted) : words.applied;
-      const verdict = (data.code ? words.failed + ' (' + data.code + ')' : words.passed) + ' · ' + effect;
+      const verdict = data.cancelled ? words.cancelled
+        : (data.code ? words.failed + ' (' + data.code + ')' : words.passed) + ' · ' + effect;
       showResult(verdict, data.hits.map(hit => hit.test + ' · ' + hit.path), data.output);
-      status.textContent = words[assignment.preset] + ' · ' + tests.find(entry => entry.id === assignment.test).names.join(' › ');
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      busy = false;
-      updateControls();
-    }
+      find('console').open = false;
+      status.textContent = '';
+    }, summary);
   });
 
+  find('cancel').addEventListener('click', async () => {
+    const id = activeId;
+    if (!id) return;
+    stopping = true;
+    find('cancel').disabled = true;
+    status.textContent = words.stopping;
+    try {
+      const data = await post('cancel', {}, id);
+      if (activeId === id && !data.stopping) stopping = false;
+    } catch (error) {
+      if (activeId !== id) return;
+      stopping = false;
+      status.textContent = error.message;
+    }
+  });
+  find('remove').addEventListener('click', () => { clearAssignment(); updateControls(); });
+  find('download').addEventListener('click', async () => {
+    if (!assignment || busy) return;
+    try {
+      const rule = await post('rule', { ...assignment, revision, target: targetFile.value || undefined }, crypto.randomUUID());
+      const blob = new Blob([JSON.stringify(rule, null, 2) + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const download = document.createElement('a');
+      download.href = url;
+      download.download = 'break.fault.json';
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
   filter.addEventListener('input', renderRows);
 
   function clearDrag() {
@@ -404,11 +496,9 @@
     ghost.hidden = true;
     for (const row of testRows()) delete row.dataset.over;
   }
-
   function targetAt(event) {
     return document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-target]:not(:disabled)');
   }
-
   for (const card of cards) {
     card.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0 || busy || !tests.length) return;
@@ -416,19 +506,15 @@
       card.setPointerCapture(event.pointerId);
     });
     card.addEventListener('pointermove', event => {
-      if (drag?.id !== event.pointerId) return;
-      if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      if (drag?.id !== event.pointerId ||
+          (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6)) return;
       drag.moved = true;
       const target = targetAt(event);
-      for (const row of testRows()) {
-        if (row === target) row.dataset.over = 'true';
-        else delete row.dataset.over;
-      }
-      const bounds = root.getBoundingClientRect();
-      const x = Math.min(Math.max(0, event.clientX - bounds.left + 9), bounds.width - 150);
-      const y = Math.min(Math.max(0, event.clientY - bounds.top + 9), bounds.height - 30);
+      for (const row of testRows()) row.toggleAttribute('data-over', row === target);
+      const x = Math.min(event.clientX + 10, innerWidth - 166);
+      const y = Math.min(event.clientY + 10, innerHeight - 36);
       ghost.textContent = words[card.dataset.fault];
-      ghost.style.transform = `translate(${x}px, ${y}px)`;
+      ghost.style.transform = 'translate(' + x + 'px,' + y + 'px)';
       ghost.hidden = false;
     });
     card.addEventListener('pointerup', event => {
@@ -446,12 +532,15 @@
     card.addEventListener('lostpointercapture', clearDrag);
     card.addEventListener('click', () => {
       if (suppressClick || busy) return;
-      picked = picked === card.dataset.fault ? undefined : card.dataset.fault;
-      updateControls();
+      if (current !== undefined) assign(card.dataset.fault, current);
+      else {
+        picked = picked === card.dataset.fault ? undefined : card.dataset.fault;
+        updateControls();
+      }
     });
   }
 
-  updateControls();
+  renderRows();
 })();
 </script>
 </body>

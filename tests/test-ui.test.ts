@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -33,9 +34,9 @@ test('the local window discovers an ordinary suite and runs the fault dropped on
   assert.match(page.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
   assert.match(await page.text(), /Load tests/);
 
-  function post(route: string, value: unknown, origin = address.origin) {
+  function post(route: string, value: unknown, origin = address.origin, action = randomUUID()) {
     return fetch(new URL(route, address), { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(value) });
+      headers: { 'Content-Type': 'application/json', Origin: origin, 'X-Break-Action': action }, body: JSON.stringify(value) });
   }
 
   assert.equal((await post('discover', {}, 'https://example.net')).status, 403);
@@ -90,4 +91,51 @@ test('the local window discovers an ordinary suite and runs the fault dropped on
   assert.equal(single.code, 1, single.output);
   assert.deepEqual(single.hits, [{ test: 'Shared name', path: 'order.tmp' }]);
   assert.match(single.output, /shared group ran normally/);
+
+  assert.equal((await post('rule', { test: leaf.id, preset: 'rename', revision, target: '../order.tmp' })).status, 400);
+  const exported = await post('rule', { test: leaf.id, preset: 'rename', revision, target: './order.tmp' });
+  assert.equal(exported.status, 200);
+  const rule = await exported.json();
+  assert.deepEqual(rule.selection, { file: 'orders.test.mjs', names: ['Checkout', 'save an order'], kinds: ['suite', 'test'] });
+  assert.deepEqual(rule.fault.target, { path: 'order.tmp' });
+  await writeFile(join(directory, 'break.fault.json'), JSON.stringify(rule));
+  const replay = spawn(process.execPath, [cli, 'test'], { cwd: directory, env });
+  let replayOutput = '';
+  for (const stream of [replay.stdout, replay.stderr]) {
+    stream.setEncoding('utf8').on('data', text => { replayOutput += text; });
+  }
+  const [replayCode] = await once(replay, 'close');
+  assert.equal(replayCode, 0, replayOutput);
+  assert.equal([...replayOutput.matchAll(/Break: applied/g)].length, 1);
+  assert.match(replayOutput, /Checkout > save an order/);
+
+  await writeFile(join(directory, 'package.json'), JSON.stringify({ scripts: { test: 'node stall.mjs' } }));
+  await writeFile(join(directory, 'stall.mjs'), "console.log('live-cancellation-marker'); setInterval(() => {}, 1000);");
+  const action = randomUUID();
+  const progressFor = (id: string) => fetch(new URL('progress', address), { headers: { 'X-Break-Action': id } });
+  const pending = post('discover', {}, undefined, action);
+  try {
+    const until = Date.now() + 15_000;
+    let observed = false;
+    while (Date.now() < until) {
+      const progress = await (await progressFor(action)).json();
+      if (progress.running && progress.output.includes('live-cancellation-marker')) {
+        observed = true;
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert.equal(observed, true, 'running output never reached the local window');
+    assert.equal((await post('cancel', {}, 'https://example.net', action)).status, 403);
+    assert.deepEqual(await (await post('cancel', {})).json(), { stopping: false });
+    assert.deepEqual(await (await progressFor(randomUUID())).json(), { output: '', running: false });
+  } finally {
+    assert.deepEqual(await (await post('cancel', {}, undefined, action)).json(), { stopping: true });
+  }
+  const cancelled = await (await pending).json();
+  assert.equal(cancelled.cancelled, true);
+  assert.equal(cancelled.code, 130);
+  assert.match(cancelled.output, /live-cancellation-marker/);
+  assert.equal(cancelled.revision, revision, 'a cancelled reload replaced the previous discovery');
+  assert.equal((await (await progressFor(action)).json()).running, false);
 });

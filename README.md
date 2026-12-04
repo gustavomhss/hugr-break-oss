@@ -12,6 +12,8 @@ npx hugr-break ui
 
 **Load tests** runs the normal suite once to find your tests. Drag **Disk full** or **Rename error** onto a group or test, then click **Run suite**. You can also click the fault and then the test. Break applies the preset to the first matching file operation in each selected test and shows both the suite result and where the fault was applied. Use **Target file** to pick a particular file inside the project.
 
+Watch the suite output while it runs or cancel the run from the window. **Download rule** saves the current experiment as `break.fault.json`, ready for `npx hugr-break test` from the project directory.
+
 The window runs locally on your machine. The suite still owns its assertions and runs with its normal command.
 
 ## Inject a fault from the terminal

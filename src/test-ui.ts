@@ -65,7 +65,8 @@ async function readSelection(request: IncomingMessage, entries: ListedEntry[], r
   const preset = presets[value.preset as keyof typeof presets];
   if (value.target === undefined) return { entry: entries[value.test]!, fault: preset };
   try {
-    const fault = validateFaultProfile({ ...preset, target: { path: value.target } });
+    const target = typeof value.target === 'string' ? value.target.replace(/^(?:\.\/)+/, '') : value.target;
+    const fault = validateFaultProfile({ ...preset, target: { path: target } });
     return { entry: entries[value.test]!, fault: { ...preset, target: fault.target } };
   } catch {
     throw new RequestError(400, 'Use a target path relative to the project folder.');
@@ -111,7 +112,7 @@ export async function runTestUi(args: string[]): Promise<number> {
     let origin = '';
     let entries: ListedEntry[] = [];
     let revision = 0;
-    let busy = false;
+    let active: { id: string; controller: AbortController; output: string } | undefined;
 
     const server = createServer({ headersTimeout: 10_000, requestTimeout: 15_000 }, async (request, response) => {
       response.setHeader('Cache-Control', 'no-store');
@@ -129,7 +130,13 @@ export async function runTestUi(args: string[]): Promise<number> {
         response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page);
         return;
       }
-      if (request.method !== 'POST' || (route !== 'discover' && route !== 'run')) {
+      const id = request.headers['x-break-action'];
+      if (request.method === 'GET' && route === 'progress') {
+        const job = active?.id === id ? active : undefined;
+        sendJson(response, 200, { output: job?.output ?? '', running: job !== undefined });
+        return;
+      }
+      if (request.method !== 'POST' || !['discover', 'run', 'cancel', 'rule'].includes(route)) {
         sendJson(response, 404, { error: 'Not found.' });
         return;
       }
@@ -138,27 +145,47 @@ export async function runTestUi(args: string[]): Promise<number> {
         return;
       }
 
+      if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) {
+        sendJson(response, 400, { error: 'Invalid action identifier.' });
+        return;
+      }
+      if (route === 'cancel') {
+        const job = active?.id === id ? active : undefined;
+        job?.controller.abort();
+        sendJson(response, 202, { stopping: job !== undefined });
+        return;
+      }
+
       try {
-        const selection = route === 'run' ? await readSelection(request, entries, revision) : undefined;
-        if (busy) throw new RequestError(409, 'The test suite is already running.');
+        const selection = route === 'run' || route === 'rule' ? await readSelection(request, entries, revision) : undefined;
+        if (active) throw new RequestError(409, 'The test suite is already running.');
         if (selection && !entries.includes(selection.entry)) throw new RequestError(409, 'Reload the test list.');
-        busy = true;
-        let output = '';
-        const capture = (text: string) => { output = (output + text).slice(-64_000); };
+        if (route === 'rule' && selection) {
+          const { file, names, kinds } = selection.entry;
+          sendJson(response, 200, { selection: { file: relative(root, file), names, kinds }, fault: selection.fault });
+          return;
+        }
+        const job = { id, controller: new AbortController(), output: '' };
+        active = job;
+        const capture = (text: string) => { job.output = (job.output + text).slice(-64_000); };
         try {
           const result = await runSuite(['npm', 'test'], selection && {
             tests: [selection.entry.names], file: selection.entry.file, kinds: selection.entry.kinds, fault: selection.fault,
-          }, capture);
+          }, capture, job.controller.signal);
           if (selection) {
-            sendJson(response, 200, { code: result.code, missed: result.missed.length > 0, attempted: result.attempts, output,
+            sendJson(response, 200, { code: result.code, missed: result.missed.length > 0, attempted: result.attempts, output: job.output, cancelled: job.controller.signal.aborted,
               hits: result.hits.map(hit => ({ test: hit.test, path: relative(root, hit.path) })) });
           } else {
-            entries = result.entries.sort(compareEntries);
-            sendJson(response, 200, { code: result.code, output, revision: ++revision, project: basename(root),
+            const cancelled = job.controller.signal.aborted;
+            if (!cancelled) {
+              entries = result.entries.sort(compareEntries);
+              revision++;
+            }
+            sendJson(response, 200, { code: result.code, output: job.output, cancelled, revision, project: basename(root),
               entries: entries.map((entry, id) => ({ ...entry, file: relative(root, entry.file), id })) });
           }
         } finally {
-          busy = false;
+          active = undefined;
         }
       } catch (error) {
         if (!response.destroyed) sendJson(response, error instanceof RequestError ? error.status : 500,
