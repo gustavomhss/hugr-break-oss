@@ -128,10 +128,11 @@ const BEFORE_ERROR_CODES: Record<string, readonly string[]> = {
   unlink: ['EACCES', 'EIO'],
 };
 
-function faultProfile(value: unknown): FaultProfile {
+export function validateFaultProfile(value: unknown, defaultId?: string): FaultProfile {
   const fields = ['id', 'kind', 'operation', 'code', 'prefixBytes', 'target'];
-  const item = record(value, 'fault profile', fields, ['id', 'kind', 'operation']);
-  const id = identifier(item.id, 'fault profile.id');
+  const required = defaultId === undefined ? ['id', 'kind', 'operation'] : ['kind', 'operation'];
+  const item = record(value, 'fault profile', fields, required);
+  const id = identifier(Object.hasOwn(item, 'id') ? item.id : defaultId, 'fault profile.id');
   let target: { path: string } | undefined;
   if (Object.hasOwn(item, 'target')) {
     const filter = record(item.target, 'fault profile.target', ['path'], []);
@@ -184,7 +185,7 @@ export function validateScenario(value: unknown): ScenarioDescriptor {
     if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(code)) invalid(`${label} requires bounded code identifiers`);
     return code;
   });
-  const profiles = array(item.faultProfiles, 'faultProfiles', 1).map(faultProfile);
+  const profiles = array(item.faultProfiles, 'faultProfiles', 1).map((profile) => validateFaultProfile(profile));
   if (new Set(profiles.map((profile) => profile.id)).size !== profiles.length) invalid('Fault profile IDs must be unique');
   const descriptor: ScenarioDescriptor = {
     id: identifier(item.id, 'scenario.id'),
