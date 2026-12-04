@@ -81,6 +81,9 @@ test('the local window discovers an ordinary suite and runs the fault dropped on
 
   const namedTest = entries.find(entry => entry.names.join() === 'Shared name' && entry.kind === 'test');
   assert.ok(namedTest);
+  const namedGroup = entries.find(entry => entry.names.join() === 'Shared name' && entry.kind === 'suite');
+  const member = entries.find(entry => entry.names.join(' > ') === 'Shared name > group member');
+  assert.ok(namedGroup && member && namedGroup.id < member.id && member.id < namedTest.id);
   const sameName = await post('run', { test: namedTest.id, preset: 'disk', revision });
   assert.equal(sameName.status, 200);
   const single = await sameName.json();

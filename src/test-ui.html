@@ -52,7 +52,8 @@
   #break-app .break-pane { min-width: 0; padding: 16px; }
   #break-app .break-pane + .break-pane { border-left: 1px solid var(--line); }
   #break-app .break-title { font-size: 14px; font-weight: 650; margin: 0 0 10px; }
-  #break-app .break-list { display: grid; gap: 4px; }
+  #break-app .break-list { display: grid; gap: 3px; max-height: min(45vh, 400px); overflow-y: auto; }
+  #break-app .break-file { padding: 7px 8px 2px; overflow-wrap: anywhere; }
   #break-app button {
     color: inherit;
     font: inherit;
@@ -154,6 +155,7 @@
   body { margin: 0; min-width: 0; background: light-dark(#f0f5f1, #111916); }
   #break-app .break-window { margin: 28px auto; max-width: 880px; }
   #break-app .break-loader { margin: 13px 0 0; }
+  #break-app .break-loader[data-loaded] { background: var(--subtle); color: var(--ink); }
   #break-app .break-filter {
     color: inherit;
     background: var(--paper);
@@ -165,8 +167,6 @@
   }
   #break-app .break-path { margin-top: 12px; display: grid; gap: 4px; }
   #break-app .break-path input { margin: 0; }
-  #break-app .break-file { width: 100%; }
-  #break-app .break-file code { word-break: break-word; }
   #break-app .break-result pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -249,6 +249,7 @@
   const root = document.getElementById('break-app');
   const find = id => document.getElementById('break-' + id);
   const rows = find('rows'), filter = find('filter'), load = find('load'), run = find('run');
+  const testRows = () => rows.querySelectorAll('[data-target]');
   const status = find('status'), result = find('result'), ghost = root.querySelector('.break-ghost');
   const cards = Array.from(root.querySelectorAll('[data-fault]'));
   const targetFile = find('path');
@@ -265,7 +266,7 @@
       card.disabled = busy || !tests.length;
       card.setAttribute('aria-pressed', String(card.dataset.fault === picked));
     }
-    for (const row of rows.children) {
+    for (const row of testRows()) {
       const selected = Number(row.dataset.target) === assignment?.test;
       row.classList.toggle('break-targeted', selected);
       const tag = row.querySelector('.break-tag');
@@ -283,9 +284,17 @@
   function renderRows() {
     rows.replaceChildren();
     const query = filter.value.toLowerCase().trim();
+    let listedFile;
     for (const entry of tests) {
       const full = entry.names.join(' › ');
       if (!(entry.file + ' ' + full).toLowerCase().includes(query)) continue;
+      if (listedFile !== entry.file) {
+        listedFile = entry.file;
+        const file = document.createElement('div');
+        file.className = 'break-caption break-file';
+        file.textContent = listedFile;
+        rows.append(file);
+      }
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'break-row ' + (entry.kind === 'suite' ? 'break-group' : '') +
@@ -302,12 +311,6 @@
       tag.className = 'break-tag';
       tag.hidden = true;
       row.append(name, tag);
-      if (entry.names.length === 1) {
-        const file = document.createElement('span');
-        file.className = 'break-caption break-file';
-        file.textContent = entry.file;
-        row.append(file);
-      }
       row.addEventListener('click', () => { if (picked) assign(picked, entry.id); });
       rows.append(row);
     }
@@ -360,6 +363,7 @@
       filter.hidden = !tests.length;
       find('load-hint').hidden = tests.length > 0;
       load.textContent = tests.length ? words.reload : words.load;
+      load.toggleAttribute('data-loaded', tests.length > 0);
       status.textContent = tests.length ? words.loaded : words.noTests;
       if (data.code || !tests.length) showResult(data.code ? words.discoveryFailed : words.noTests, [], data.output);
       renderRows();
@@ -398,7 +402,7 @@
   function clearDrag() {
     drag = undefined;
     ghost.hidden = true;
-    for (const row of rows.children) delete row.dataset.over;
+    for (const row of testRows()) delete row.dataset.over;
   }
 
   function targetAt(event) {
@@ -416,7 +420,7 @@
       if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
       drag.moved = true;
       const target = targetAt(event);
-      for (const row of rows.children) {
+      for (const row of testRows()) {
         if (row === target) row.dataset.over = 'true';
         else delete row.dataset.over;
       }

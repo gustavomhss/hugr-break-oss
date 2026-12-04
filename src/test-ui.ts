@@ -26,6 +26,17 @@ function sendJson(response: ServerResponse, status: number, value: unknown): voi
 
 type ListedEntry = SuiteEntry & { duplicate: boolean };
 
+function compareEntries(left: SuiteEntry, right: SuiteEntry): number {
+  const fileOrder = left.file.localeCompare(right.file);
+  if (fileOrder) return fileOrder;
+  for (let index = 0; index < Math.min(left.names.length, right.names.length); index++) {
+    const nameOrder = left.names[index]!.localeCompare(right.names[index]!);
+    if (nameOrder) return nameOrder;
+    if (left.kinds[index] !== right.kinds[index]) return left.kinds[index] === 'suite' ? -1 : 1;
+  }
+  return left.names.length - right.names.length;
+}
+
 async function readSelection(request: IncomingMessage, entries: ListedEntry[], revision: number) {
   if (request.headers['content-type'] !== 'application/json') {
     throw new RequestError(415, 'Expected a JSON selection.');
@@ -142,8 +153,7 @@ export async function runTestUi(args: string[]): Promise<number> {
             sendJson(response, 200, { code: result.code, missed: result.missed.length > 0, attempted: result.attempts, output,
               hits: result.hits.map(hit => ({ test: hit.test, path: relative(root, hit.path) })) });
           } else {
-            entries = result.entries.sort((a, b) => a.file.localeCompare(b.file) ||
-              a.names.join(' > ').localeCompare(b.names.join(' > ')));
+            entries = result.entries.sort(compareEntries);
             sendJson(response, 200, { code: result.code, output, revision: ++revision, project: basename(root),
               entries: entries.map((entry, id) => ({ ...entry, file: relative(root, entry.file), id })) });
           }
