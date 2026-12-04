@@ -110,9 +110,11 @@ function runCommand(
       process.removeListener('SIGTERM', relay);
     };
     child.once('error', error => { clean(); reject(error); });
-    child.once('close', (code, signal) => {
+    child.once('close', (code, childSignal) => {
+      // The suite can exit while a fixture service still belongs to its process group.
+      if (group && signal?.aborted) relay('SIGKILL');
       clean();
-      const termination = interrupted ?? signal;
+      const termination = interrupted ?? childSignal;
       finish(termination ? 128 + constants.signals[termination] : (code ?? 4));
     });
   });
